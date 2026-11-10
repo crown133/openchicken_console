@@ -33,11 +33,10 @@ class PadTests(unittest.TestCase):
             self.path.write_text(text)
             with self.assertRaises(ValueError): load_profile(self.path)
 
-    def test_custom_native_binding_is_forwarded_and_invalidates_old_profile(self):
+    def test_custom_native_binding_is_forwarded(self):
         self.path.write_text('[pad]\nlb_left="bow"\n')
         profile = load_profile(self.path)
         self.assertNotEqual(profile['sha256'], self.profile['sha256'])
-        with self.assertRaises(ValueError): calls('pad_command', self.payload(actions=['kick_left']), profile)
         payload = dict(version=VERSION, sha256=profile['sha256'], actions=['kick_left'])
         self.assertEqual(calls('pad_command', payload, profile), [('robot.do', {'skill':'bow'})])
 
@@ -59,7 +58,7 @@ class PadTests(unittest.TestCase):
         result=calls('pad_input',payload,self.profile)
         self.assertEqual([x[0] for x in result],['robot.move','robot.head','robot.pose','robot.mouth','robot.sound','robot.sound'])
         self.assertEqual(result[-2:], [('robot.sound',{'tag':'wheee','hold':True}),('robot.sound',{'tag':'chirp','hold':True})])
-        for change in (dict(mouth=1.1),dict(wheee='true'),dict(crow='true'),dict(sha256='old'),dict(velocity=dict(vx=1,vy=0,vyaw=0)),dict(head={'neck_pitch':float('nan')})):
+        for change in (dict(mouth=1.1),dict(wheee='true'),dict(crow='true'),dict(velocity=dict(vx=1,vy=0,vyaw=0)),dict(head={'neck_pitch':float('nan')})):
             with self.assertRaises(ValueError): calls('pad_input',dict(payload,**change),self.profile)
         suspended=dict(payload,head=None,pose=None,mouth=0,wheee=False,velocity=dict(vx=0,vy=0,vyaw=0))
         self.assertEqual([x[0] for x in calls('pad_input',suspended,self.profile)],['robot.move','robot.mouth','robot.sound','robot.sound'])

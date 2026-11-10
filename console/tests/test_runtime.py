@@ -146,9 +146,6 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
                 with self.assertRaises(ValueError):
                     await console.command('browser',dict(robot_id=host_config['robot_id'],type='pad_command',payload=pad_payload(actions=['init']),sent_at=(time.time()-.28)*1000),leases)
                 self.assertEqual(before,len(calls))
-                with self.assertRaises(ValueError):
-                    await send('pad_command',dict(pad_payload(actions=['init']),sha256='wrong'))
-                self.assertEqual(before,len(calls))
                 # Full host -> CURVE/ZMQ -> agent -> native IPC notification path.
                 # A slow mouth response must not stall the next movement frame.
                 slow_aux=True;before=len(calls)

@@ -9,6 +9,7 @@ import uuid
 
 import zmq
 from agent.system_agent import SystemAgent
+from agent.voice_out import VoiceOut
 from protocol.readonly import load_config
 from protocol.runtime import PROTOCOL, snapshot, command
 from protocol.control_delivery import notification
@@ -85,6 +86,7 @@ class RuntimeAgent(SystemAgent):
         self.last_frame_at = 0.
         self.system = {}
         self.power = None
+        self.voice = VoiceOut(config) if config.get('audio_endpoint') else None
         if gpio_fd is not None:
             from agent.power_probe import PowerProbe
             self.power = PowerProbe(gpio_fd)
@@ -105,12 +107,16 @@ class RuntimeAgent(SystemAgent):
         if self.power:
             state['power_input'] = self.power.sample()
             state['system']['external_power'] = state['power_input']['value']
+        if self.voice:
+            state['voice_out'] = dict(self.voice.status)
         return state
 
     def background(self, context):
         tasks = [self.states(), self.slow(), self.head_states(), self.pwm_states(), self.source_states()]
         if self.config.get('control_endpoint'):
             tasks.append(self.commands(context))
+        if self.voice:
+            tasks.append(self.voice.run(context))
         return tasks
 
     async def source_states(self):

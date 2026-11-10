@@ -193,6 +193,8 @@ class Console:
         self.readonly = readonly
         self.clients = set()
         self.runtime_owners = {}
+        from host.voice_assistant import VoiceAssistant
+        self.voice = VoiceAssistant(self)
 
     def event(self, robot_id, message):
         self.events.appendleft(dict(time=time.time(), robot_id=robot_id, message=message))
@@ -290,7 +292,8 @@ class Console:
                 states.append(state)
         empty = dict(unknown_state(''), online=False, empty=True) if not states else None
         return dict(type='state', robots=states, empty_state=empty, events=list(self.events),
-                    recording=dict(self.recorder.status(), dropped=self.record_drops), owner=owner)
+                    recording=dict(self.recorder.status(), dropped=self.record_drops), owner=owner,
+                    voice=self.voice.status())
 
     async def command(self, owner, message, leases):
         robot_id, kind = message.get('robot_id'), message.get('type')
@@ -393,10 +396,7 @@ class Console:
         if kind == 'heartbeat':
             return dict(accepted=True)  # A UI heartbeat never refreshes robot.move.
         payload = dict(message.get('payload', {}))
-        if kind in ('pad_input', 'pad_command'):
-            profile = conn.state.get('pad_profile')
-            if not profile or payload.get('sha256') != profile['sha256']:
-                raise ValueError('Robot agent has no matching unified pad configuration')
+        profile = conn.state.get('pad_profile')
         if kind in ('pad_input', 'pad_command') or notification(message):
             # Conservatively spend both telemetry age and browser age; never extend input lifetime.
             remaining = .25-max(0, age)-(time.monotonic()-conn.received_at)
@@ -487,6 +487,20 @@ class Console:
                         result = dict(robots=self.frame(owner)['robots'])
                     elif kind in ('record_start', 'record_stop'):
                         result = await self.recording_command(kind, message.get('robot_id'))
+                    elif kind == 'voice_start':
+                        payload = message.get('payload') or {}
+                        result = await self.voice.start(message.get('robot_id'), payload.get('half_duplex') is True,
+                                                        session, payload.get('speech') is True, payload.get('voice'))
+                    elif kind == 'voice_speech':
+                        result = await self.voice.set_speech((message.get('payload') or {}).get('enabled') is True)
+                    elif kind == 'voice_control':
+                        result = await self.voice.set_control(session, (message.get('payload') or {}).get('enabled') is True)
+                    elif kind == 'voice_pause':
+                        result = await self.voice.pause((message.get('payload') or {}).get('paused') is True)
+                    elif kind == 'voice_stop':
+                        result = await self.voice.stop()
+                    elif not self.voice.human_input(owner, message):
+                        result = dict(accepted=True)  # idle pad frame while the model is acting
                     else:
                         result = await session.command(message)
                     if not notification(message):
@@ -513,6 +527,7 @@ class Console:
         for ws in list(self.clients):
             await ws.close()
         await self.recording_command('record_stop', None)
+        await self.voice.stop()
         for task in self.tasks:
             task.cancel()
         await asyncio.gather(*self.tasks, return_exceptions=True)

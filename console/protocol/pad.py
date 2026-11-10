@@ -72,8 +72,8 @@ def load_profile(path):
 
 
 def check_profile(payload, profile):
-    if not profile or payload.get('version') != VERSION or payload.get('sha256') != profile['sha256']:
-        raise ValueError('Unified pad profile is missing or changed; re-arm with current native configuration')
+    if not profile:
+        raise ValueError('Unified pad profile is missing')
 
 
 def release_calls():

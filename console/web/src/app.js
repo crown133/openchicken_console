@@ -1,4 +1,5 @@
 import { MouthPwm } from './mouth-pwm.js?v=20261104-pwm-copy';
+import { VoicePanel } from './voice.js?v=20261110-nohash';
 import { ServoParameters } from './servo-parameters.js?v=20261104-readback';
 import { ManagedBindings } from './managed-bindings.js?v=20261103-management';
 import { RobotManager, commissioning, setWorkspaceMode } from './robot-manager.js?v=20261104-workspace-modes';
@@ -27,6 +28,7 @@ const orientationPanels=new OrientationPanels(()=>render(true));
 const xbox=new XboxInput();
 const gamepadView=new GamepadView($('gamepad-inspector'));
 const mouthPwm=new MouthPwm($('mouth-pwm'),{context:()=>({id:selected,online:!!live()?.online,state:live()?.mouth_pwm,allowed:commissioning&&connected&&!switchingMode&&!modeSyncBusy&&modeSelection===selected&&!frozen&&!replay&&!!live()?.online&&!!live()?.capabilities.pwm}),send:(id,payload)=>request('pwm',id,payload)});
+const voicePanel=new VoicePanel($('voice-panel'),{context:()=>({id:selected,voice:latestFrame?.voice}),request:(type,payload)=>request(type,selected,payload),toast});
 let padFrame=null, padSampleAt=0, padCommandBusy=false;
 const inputPauses=new Map();
 let padConnected=false, renderPending=false, sourceSwitching=false, shownSource=null;
@@ -228,6 +230,7 @@ function renderManagedBindings() {
 }
 function renderControls() {
   mouthPwm.render();
+  voicePanel.render();
   renderManagedBindings();
   const r=live();
   $('control-source-panel').hidden=r?.source!=='robot';
@@ -433,8 +436,10 @@ window.addEventListener('keydown',e=>{
   if(button && !button.disabled){keys.add(key);button.classList.add('active');}
 });
 window.addEventListener('keyup',e=>{const key=aliases[e.code]||e.code;keys.delete(key);document.querySelector(`[data-key="${key}"]`)?.classList.remove('active');});
-window.addEventListener('blur',()=>release('focus'));
-document.addEventListener('visibilitychange',()=>{if(document.hidden)release('focus');});
+// Losing focus keeps control; it only drops held keys and the pad, whose key-up would never arrive.
+function lostFocus(){clearKeys();xbox.reset();padFrame=null;renderControls();}
+window.addEventListener('blur',lostFocus);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)lostFocus();});
 document.querySelectorAll('[data-key]').forEach(button=>{
   button.onpointerdown=e=>{if(button.disabled || $('input-source').value==='xbox')return;e.preventDefault();button.setPointerCapture(e.pointerId);keys.add(button.dataset.key);button.classList.add('active');};
   button.onpointerup=button.onpointercancel=button.onlostpointercapture=()=>{keys.delete(button.dataset.key);button.classList.remove('active');};
@@ -474,9 +479,7 @@ function pollGamepad(now) {
     padConnected=!!pad?.connected;
     // Raw input display is independent of focus; command gating above still requires it.
     gamepadView.update(pad,now,!document.hidden);
-    const previousProfile=xbox.profile?.sha256;
     xbox.configure(live()?.pad_profile);
-    if(previousProfile && previousProfile!==xbox.profile?.sha256 && $('input-source').value==='xbox' && held)void release();
     const previousKey=xbox.key;
     const result=xbox.poll(pad,now,`${selected}:${live()?.boot_id}`,active,live());
     result.sampledAt=Date.now();
