@@ -1,0 +1,121 @@
+{
+  "model_id": "openchicken-20261127",
+  "source": "local openchicken_rl",
+  "source_path": "/home/cyz/openchicken/openchicken_rl/src/mjlab_openchicken/robot/openchicken/robot_walk.xml",
+  "source_sha256": "da4fa9cbf58fad7e2da7cc8b5c0a6e530bbc342cec9a27aafda0969559353ac0",
+  "meshes": 33,
+  "bodies": 17,
+  "parts": 60,
+  "instanced_triangles": 689578,
+  "quality": "original STL, no decimation",
+  "model_verified": false,
+  "joints": {
+    "left_hip_yaw": {
+      "link": "body_1",
+      "source_body": "yaw2roll",
+      "direction": 1,
+      "model_offset": 0,
+      "verified": false
+    },
+    "left_hip_roll": {
+      "link": "body_2",
+      "source_body": "hip_l",
+      "direction": 1,
+      "model_offset": 0,
+      "verified": false
+    },
+    "left_hip_pitch": {
+      "link": "body_3",
+      "source_body": "upper_leg_left",
+      "direction": 1,
+      "model_offset": 0,
+      "verified": false
+    },
+    "left_knee": {
+      "link": "body_4",
+      "source_body": "leg",
+      "direction": 1,
+      "model_offset": 0,
+      "verified": false
+    },
+    "left_ankle": {
+      "link": "body_5",
+      "source_body": "ankle_left",
+      "direction": 1,
+      "model_offset": 0,
+      "verified": false
+    },
+    "neck_pitch": {
+      "link": "body_6",
+      "source_body": "neck",
+      "direction": 1,
+      "model_offset": 0,
+      "verified": false
+    },
+    "head_pitch": {
+      "link": "body_7",
+      "source_body": "neck_pitch",
+      "direction": 1,
+      "model_offset": 0,
+      "verified": false
+    },
+    "head_yaw": {
+      "link": "body_8",
+      "source_body": "yaw_roll_motion",
+      "direction": 1,
+      "model_offset": 0,
+      "verified": false
+    },
+    "head_roll": {
+      "link": "body_9",
+      "source_body": "jaw_soft",
+      "direction": 1,
+      "model_offset": 0,
+      "verified": false
+    },
+    "passive_beak": {
+      "link": "body_11",
+      "source_body": "lower_beak",
+      "direction": 1,
+      "model_offset": 0,
+      "verified": false
+    },
+    "right_hip_yaw": {
+      "link": "body_12",
+      "source_body": "bearing_roll",
+      "direction": 1,
+      "model_offset": 0,
+      "verified": false
+    },
+    "right_hip_roll": {
+      "link": "body_13",
+      "source_body": "hip_l_2",
+      "direction": 1,
+      "model_offset": 0,
+      "verified": false
+    },
+    "right_hip_pitch": {
+      "link": "body_14",
+      "source_body": "upper_leg_right",
+      "direction": 1,
+      "model_offset": 0,
+      "verified": false
+    },
+    "right_knee": {
+      "link": "body_15",
+      "source_body": "leg_2",
+      "direction": 1,
+      "model_offset": 0,
+      "verified": false
+    },
+    "right_ankle": {
+      "link": "body_16",
+      "source_body": "ankle_right",
+      "direction": 1,
+      "model_offset": 0,
+      "verified": false
+    }
+  },
+  "note": "Display-only snapshot. 14 feedback joints retain their names; passive_beak stays at zero without telemetry. No homing offset reapplied.",
+  "attribution": "Pollen Robotics / microduck_rl, with local OpenChicken model and appearance updates. See LICENSE-MODELS.md and APPEARANCE.md."
+}

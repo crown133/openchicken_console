@@ -1,8 +1,9 @@
-import { Management } from './management.js?v=20261104-betop-pair';
-import { TestWorkspace } from './test-workspace.js';
-import { CommissioningTelemetry } from './commissioning-telemetry.js?v=20261101-early-zmq';
-import { SshChecks } from './ssh-checks.js?v=20261103-shared-ssh';
-import { english } from './i18n.js?v=20261101-commissioning';
+import { Management } from './management.js?v=20261127-i18n';
+import { RuntimeMaintenance } from './runtime-maintenance.js?v=20261127-i18n';
+import { TestWorkspace } from './test-workspace.js?v=20261127-i18n';
+import { CommissioningTelemetry } from './commissioning-telemetry.js?v=20261127-i18n';
+import { SshChecks } from './ssh-checks.js?v=20261127-i18n';
+import { english } from './i18n.js?v=20261127-i18n';
 import { stages } from './commissioning-steps.js?v=20261101-early-zmq';
 export let commissioning=location.pathname.endsWith('/commissioning/')||new URLSearchParams(location.search).get('mode')==='commissioning';
 export function setWorkspaceMode(mode){commissioning=mode==='commissioning';document.documentElement.dataset.page=mode;}
@@ -35,7 +36,9 @@ export class RobotManager {
   const nav=document.createElement('nav');nav.className='page-navigation';nav.setAttribute('aria-label',t('工作页面','Workspace'));
   nav.innerHTML=`<div role="group" aria-label="${t('工作模式','Workspace mode')}"><button data-workspace="monitor">${t('运行监控','Monitor')}</button><button data-workspace="commissioning">${t('配置测试','Commissioning')}</button><span id="workspace-connection" class="badge" role="status"></span></div><div><span class="muted" id="registry-status"></span><button id="manage-robots">${t('机器人管理','Manage robots')}</button><button id="new-robot" class="primary">＋ ${t('新机建档','New robot')}</button></div>`;
   nav.querySelectorAll('[data-workspace]').forEach(button=>button.onclick=()=>void this.switchMode(button.dataset.workspace));
-  document.querySelector('.titlebar').before(nav);
+  document.querySelector('header .brand').after(nav);
+  const actions=nav.lastElementChild;actions.className='dossier-actions';
+  document.querySelector('.titlebar .toolbar').before(actions);
   document.body.insertAdjacentHTML('beforeend',`<dialog id="robot-manager"><div class="panel-head"><h2>${t('机器人档案','Robot dossiers')}</h2><button data-close>${t('关闭','Close')}</button></div><p class="hint">${t('档案在两个页面共享。SSH 只读检查在测试页执行；测试页可配置并连接早期只读 ZMQ；正式运控仍由启动配置管理。','Dossiers are shared between pages. Run read-only SSH checks from Commissioning; Commissioning supports early read-only ZMQ setup and connections; production runtime remains managed by startup configuration.')}</p><div id="dossier-list"></div><button id="manager-add">＋ ${t('新机建档','New robot')}</button></dialog>
   <dialog id="robot-editor"><form id="dossier-form"><div class="panel-head"><h2 id="dossier-title">${t('编辑机器人档案','Edit robot dossier')}</h2><button type="button" data-close>${t('关闭','Close')}</button></div><div class="dossier-fields">${fields.map(([key,label,type])=>`<label>${label}<input name="${key}" type="${type}" ${key==='robot_id'?'required pattern="[A-Za-z0-9_-]{1,64}"':''} ${type==='number'?'required min="1" max="65535" step="1"':'maxlength="200"'} autocomplete="off">${hints[key]?`<small>${esc(hints[key])}</small>`:''}</label>`).join('')}<label class="wide">${t('硬件、供电与装配备注','Hardware, power and assembly notes')}<textarea name="notes" maxlength="4000" rows="3"></textarea></label></div><p class="hint">${t('hostname 与 SSH 用户分别填写。不要在备注中保存密码或私钥。修改档案不会修改机器人端配置。','Enter hostname and SSH user separately. Do not store passwords or private keys in notes. Editing a dossier does not change robot-side configuration.')}</p><div id="dossier-connection-guide"></div><p id="dossier-error" role="alert"></p><div class="dialog-actions"><button type="submit" class="primary">${t('保存档案','Save dossier')}</button></div></form></dialog>`);
   document.querySelectorAll('#robot-manager [data-close],#robot-editor [data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
@@ -55,10 +58,11 @@ export class RobotManager {
   // Selection only: this never acquires control or starts a robot.
   if(row)await this.select(row.robot_id);
   this.management=new Management(document.querySelector('.commissioning-panel'),{commissioning:true});
-  this.monitorManagement=new Management(document.querySelector('.control-panel'));
+  this.monitorManagement=new Management(document.querySelector('#mouth-control'));
   this.management.root.classList.add('commissioning-only');
   this.monitorManagement.root.classList.add('monitor-only');
   this.workspace=new TestWorkspace(this);
+  this.runtimeMaintenance=new RuntimeMaintenance(this.management);
   this.management.setProfile(this.data.robots.find(r=>r.robot_id===this.current()));
   this.applyMode();
   this.timer=setInterval(()=>{if(!document.hidden)void this.refresh();},2000);
@@ -70,8 +74,9 @@ export class RobotManager {
   document.querySelector('.titlebar .eyebrow').textContent=commissioning?t('新机配置 / 测试工作台','COMMISSIONING / TEST WORKSPACE'):t('机器人监控','ROBOT MONITOR');
   const row=this.data.robots.find(r=>r.robot_id===this.current());
   this.monitorManagement?.setProfile(row);
+  this.runtimeMaintenance?.sync(row,mode);
   if(commissioning)this.renderTests();
-  const url=new URL(location.href);url.pathname=english?'/en/':'/';url.searchParams.set('mode',mode);
+  const url=new URL(location.href);url.pathname=english?'/en/':'/cn/';url.searchParams.set('mode',mode);
   url.searchParams.delete('robot');
   history.replaceState(null,'',url);
  }
@@ -82,7 +87,7 @@ export class RobotManager {
    const response=await fetch('/api/robots',{cache:'no-store'});if(!response.ok)throw Error(t('档案服务不可用','Dossier service unavailable'));
    const data=await response.json();
    document.getElementById('registry-status').textContent=t('档案已同步','Dossiers synced');
-   if(data.revision!==this.data.revision){this.data=data;this.management?.setProfile(data.robots.find(r=>r.robot_id===this.current()));this.list();if(commissioning&&!this.dirty)this.renderTests();}
+   if(data.revision!==this.data.revision){this.data=data;this.management?.setProfile(data.robots.find(r=>r.robot_id===this.current()));this.runtimeMaintenance?.sync(data.robots.find(r=>r.robot_id===this.current()),commissioning?'commissioning':'monitor');this.list();if(commissioning&&!this.dirty)this.renderTests();}
   } catch(error){document.getElementById('registry-status').textContent=error.message;}
   finally{this.loading=false;}
  }
@@ -156,6 +161,7 @@ export class RobotManager {
  updateSelection(id) {
   this.management?.setProfile(this.data.robots.find(r=>r.robot_id===id));
   this.monitorManagement?.setProfile(this.data.robots.find(r=>r.robot_id===id));
+  this.runtimeMaintenance?.sync(this.data.robots.find(r=>r.robot_id===id),commissioning?'commissioning':'monitor');
   if(!commissioning||this.selected===id)return;
   this.selected=id;this.dirty=false;this.renderTests();
  }

@@ -73,7 +73,6 @@ class RuntimeAgent(SystemAgent):
         self.head_socket = config.get('head_socket', '/run/tofd.sock')
         self.rpc = Rpc(self.robot_socket)
         self.pwm_rpc = Rpc('/run/openchicken-pwm/control.sock')
-        self.pwm_session = uuid.uuid4().hex
         self.pwm_state = dict(available=False, enabled=None, error='PWM calibration service not connected')
         self.frame = self.model = self.health = self.policies = {}
         self.pad_profile = None
@@ -98,6 +97,7 @@ class RuntimeAgent(SystemAgent):
                          self.system, self.connected and time.monotonic()-self.last_frame_at < 3,
                          bool(self.config.get('control_endpoint')))
         state['mouth_pwm'] = dict(self.pwm_state)
+        state['mouth_output'] = self.frame.get('mouth_output') if state['runtime_status'] == 'connected' else None
         state['capabilities']['pwm'] = bool(self.config.get('control_endpoint') and self.pwm_state.get('available'))
         state['control_stream_version'] = 1
         state['control_notice'] = self.control_notice
@@ -215,10 +215,7 @@ class RuntimeAgent(SystemAgent):
         socket.curve_secretkey = self.config['secret_key'].encode()
         socket.curve_server = True
         socket.bind(self.config['control_endpoint'])
-        stream = ControlStream(lambda: Rpc(self.robot_socket),
-                               lambda: Rpc('/run/openchicken-pwm/control.sock'),
-                               lambda: self.pad_profile,
-                               lambda: self.pwm_session if self.pwm_state.get('version', 0) >= 2 else None,
+        stream = ControlStream(lambda: Rpc(self.robot_socket), lambda: self.pad_profile,
                                self.report_control_error, gate=require_console)
         try:
             while True:
@@ -250,11 +247,6 @@ class RuntimeAgent(SystemAgent):
                     if kind == 'pwm':
                         result = await self.pwm_rpc.call('pwm.control', payload)
                     elif kind == 'pad_release':
-                        if self.pwm_state.get('version', 0) >= 2:
-                            try:
-                                await self.pwm_rpc.call('pwm.control', dict(action='release_trigger', source='console', session=self.pwm_session))
-                            except (OSError, ValueError, asyncio.TimeoutError):
-                                pass
                         result = {'accepted': True}
                         for method, params in release_calls():
                             result = await self.rpc.call(method, params)
@@ -269,15 +261,7 @@ class RuntimeAgent(SystemAgent):
                             if time.monotonic() >= deadline:
                                 raise ValueError('Pad input expired during forwarding; not replayed')
                             result = await self.rpc.call(method, params)
-                        if kind == 'pad_input' and self.pwm_state.get('version', 0) >= 2 and time.monotonic() < deadline:
-                            await self.pwm_rpc.call('pwm.control', dict(action='trigger', source='console',
-                                session=self.pwm_session, value=payload['mouth'], deadline=deadline))
                     else:
-                        if kind in ('relax', 'estop', 'stop') and self.pwm_state.get('available'):
-                            try:
-                                await self.pwm_rpc.call('pwm.control', {'action': 'disable'})
-                            except (OSError, ValueError, asyncio.TimeoutError):
-                                pass  # PWM lease expires independently; never block DXL relax.
                         method, params = command(kind, payload)
                         result = await self.rpc.call(method, params)
                     reply = dict(id=request.get('id'), ok=True, result=result)

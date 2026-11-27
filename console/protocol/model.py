@@ -1,8 +1,8 @@
 """Explicit physical joints; never infer IDs from array positions."""
 import math
 
-MODEL_ID = 'alpha-full-65942920'
-MODEL_DIRECTORY = 'alpha-full'
+MODEL_ID = 'openchicken-20261127'
+MODEL_DIRECTORY = 'openchicken-20261127'
 
 JOINTS = [
     (10, 'right_hip_yaw', '右髋偏航', 0.0),

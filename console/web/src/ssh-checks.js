@@ -1,6 +1,6 @@
 import { sshCredentials } from './ssh-credentials.js';
-import { renderInitialization } from './initialization-view.js?v=20261103-first-boot';
-import { english } from './i18n.js?v=20261101-commissioning';
+import { renderInitialization } from './initialization-view.js?v=20261127-i18n';
+import { english } from './i18n.js?v=20261127-i18n';
 const t=(zh,en)=>english?en:zh;
 const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const checks=[['system','N01 · 连接与系统检查','N01 · Connect & inspect system'],['interfaces','N02 · 接口与权限检查','N02 · Inspect interfaces & permissions'],['audio','N04 · 音频枚举（不录放音）','N04 · Enumerate audio (no playback/recording)'],['services','N05 · 服务与 IPC 路径检查','N05 · Inspect services & IPC paths']];

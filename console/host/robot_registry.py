@@ -44,7 +44,7 @@ class RobotRegistry:
 
     def record_management(self, identity, namespace, values, event=None):
         """Merge one management namespace without replacing concurrent dossier edits."""
-        if namespace not in ('policy_management', 'program_deployment', 'management_settings', 'servo_audit'):
+        if namespace not in ('policy_management', 'program_deployment', 'management_settings', 'servo_audit', 'runtime_maintenance'):
             raise ValueError('Unknown management namespace')
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self.path.with_suffix('.lock').open('a') as lock:

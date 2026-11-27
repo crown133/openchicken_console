@@ -1,4 +1,4 @@
-import { tr } from './i18n.js?v=20261101-commissioning';
+import { tr } from './i18n.js?v=20261127-i18n';
 import { angleValue } from './angles.js';
 import uPlot from '/vendor/uplot/dist/uPlot.esm.js';
 

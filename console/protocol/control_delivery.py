@@ -7,7 +7,7 @@ def notification(message):
     if not isinstance(message, dict) or message.get('reply') is not False:
         return False
     kind = message.get('type')
-    if kind in ('pad_input', 'drive', 'head', 'action', 'heartbeat'):
+    if kind in ('pad_input', 'drive', 'head', 'mouth', 'action', 'heartbeat'):
         return True
     if kind == 'pad_command':
         payload = message.get('payload')

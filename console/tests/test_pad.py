@@ -27,6 +27,15 @@ class PadTests(unittest.TestCase):
         self.assertEqual(profile['parameters']['pad_axes']['drive']['vx']['gain'], 2.)
         self.assertNotEqual(profile['sha256'], self.profile['sha256'])
 
+    def test_optional_lb_y_binding_keeps_existing_chords(self):
+        self.assertEqual(self.profile['bindings']['lb_y'], '')
+        self.path.write_text('[pad]\nlb_y = "beautiful_chicken"\n')
+        profile = load_profile(self.path)
+        self.assertEqual(profile['bindings']['lb_y'], 'beautiful_chicken')
+        for key, value in self.profile['bindings'].items():
+            if key != 'lb_y':
+                self.assertEqual(profile['bindings'][key], value)
+
     def test_missing_invalid_or_different_native_contract_blocks_input(self):
         with self.assertRaises(ValueError): load_profile(None)
         for text in ('[pad_axes]\ndeadzone=0.12', '[pad_drive]\nvx_max=0.6', '[pad_head]\nhead_yaw_max=nan', '[pad_axes.drive.vx]\nsource="bad"', '[pad]\nlb_a=4'):

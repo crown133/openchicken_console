@@ -4,13 +4,13 @@ import tempfile
 from types import SimpleNamespace
 import unittest
 from unittest.mock import AsyncMock, patch
-from host.servo_audit import ServoAudit, defaults, compare, validate_expected, REMOTE
+from host.servo_audit import ServoAudit, defaults, compare, validate_expected, REMOTE, REGISTER_DEFAULTS
 from host.management_jobs import ManagementJobs
 from host.robot_registry import RobotRegistry
 from host.ssh_checks import SshChecks
 
 def audit():
- return dict(motor_writes_sent=False,results=[dict(id=j['id'],fields=dict(id_register=j['id'],drive_mode=j['direction'],homing_offset=j['homing_offset'],torque=0,hardware_error=0)) for j in defaults()])
+ return dict(motor_writes_sent=False,results=[dict(id=j['id'],fields=dict(id_register=j['id'],drive_mode=j['direction'],homing_offset=j['homing_offset'],torque=0,hardware_error=0,**REGISTER_DEFAULTS)) for j in defaults()])
 
 class ComparisonTests(unittest.TestCase):
  def test_id_mapping_differences(self):
@@ -33,22 +33,40 @@ class ComparisonTests(unittest.TestCase):
   rows=defaults();rows[0]['id']=rows[1]['id']
   with self.assertRaisesRegex(ValueError,'unique'):validate_expected(rows)
 
+ def test_extended_parameters_and_legacy_expectations(self):
+  legacy=[{k:v for k,v in j.items() if k not in REGISTER_DEFAULTS} for j in defaults()]
+  self.assertEqual(validate_expected(legacy),defaults())
+  read=audit();read['results'][0]['fields'].update(pwm_slope=4,return_delay=250,shutdown=53)
+  row=compare(legacy,read)[0]
+  self.assertEqual({d['field'] for d in row['differences']},{'pwm_slope','return_delay','shutdown'})
+  read['results'][0]['fields'].pop('return_delay')
+  self.assertEqual(compare(legacy,read)[0]['status'],'incomplete')
+  for key,value in [('pwm_slope',256),('return_delay',-1),('shutdown',True),('protocol',3)]:
+   rows=defaults();rows[0][key]=value
+   with self.assertRaises(ValueError):validate_expected(rows)
+
 class RemoteGuardTests(unittest.TestCase):
  def setUp(self):
   ns={};exec(REMOTE,ns);self.collect=ns['collect'];self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup)
   self.path=Path(self.tmp.name)/'audit-servo-config.py';self.path.write_text('never executed')
-  self.hashes={self.path.name:__import__('hashlib').sha256(self.path.read_bytes()).hexdigest()}
- def test_account_and_hash_guards(self):
+ def test_account_guard(self):
   with patch('os.geteuid',return_value=1000),patch('subprocess.run') as command:
-   with self.assertRaisesRegex(RuntimeError,'root'):self.collect(str(self.path),self.hashes)
+   with self.assertRaisesRegex(RuntimeError,'root'):self.collect(str(self.path))
    command.assert_not_called()
-  with patch('os.geteuid',return_value=0),patch('subprocess.run') as command:
-   with self.assertRaisesRegex(RuntimeError,'revision'):self.collect(str(self.path),{self.path.name:'wrong'})
-   command.assert_not_called()
+ def test_script_update_does_not_block_read(self):
+  def run(args,**kw):
+   if args[0]=='systemctl':return SimpleNamespace(stdout='LoadState=not-found\nActiveState=inactive')
+   if args[0]=='fuser':return SimpleNamespace(returncode=1,stdout='',stderr='')
+   self.assertEqual(args,['python3',str(self.path)])
+   return SimpleNamespace(returncode=0,stdout='RESULT_JSON={"motor_writes_sent":false}',stderr='')
+  self.path.write_text('updated audit revision')
+  with patch('os.geteuid',return_value=0),patch('pathlib.Path.resolve',return_value=Path('/dev/fixture')),patch('subprocess.run',side_effect=run):
+   result=self.collect(str(self.path))
+  self.assertFalse(result['audit']['motor_writes_sent'])
  def test_active_unknown_services(self):
   for state in ['LoadState=loaded\nActiveState=active','bad response']:
    with patch('os.geteuid',return_value=0),patch('subprocess.run',return_value=SimpleNamespace(stdout=state)) as command:
-    with self.assertRaisesRegex(RuntimeError,'refusing'):self.collect(str(self.path),self.hashes)
+    with self.assertRaisesRegex(RuntimeError,'refusing'):self.collect(str(self.path))
     self.assertEqual(command.call_count,1);self.assertEqual(command.call_args.args[0][0],'systemctl')
  def test_busy_bus_refused(self):
   def run(args,**kw):
@@ -56,7 +74,7 @@ class RemoteGuardTests(unittest.TestCase):
    if args[0]=='fuser':return SimpleNamespace(returncode=0,stdout='123',stderr='')
    self.fail('Audit executed on busy device')
   with patch('os.geteuid',return_value=0),patch('pathlib.Path.resolve',return_value=Path('/dev/fixture')),patch('subprocess.run',side_effect=run):
-   with self.assertRaisesRegex(RuntimeError,'busy'):self.collect(str(self.path),self.hashes)
+   with self.assertRaisesRegex(RuntimeError,'busy'):self.collect(str(self.path))
 
 class DossierTests(unittest.IsolatedAsyncioTestCase):
  async def asyncSetUp(self):
@@ -67,9 +85,42 @@ class DossierTests(unittest.IsolatedAsyncioTestCase):
   self.checks=SshChecks(self.registry);self.jobs=ManagementJobs(self.checks);self.audit=ServoAudit(self.jobs)
  async def asyncTearDown(self):
   await self.jobs.close(None);await self.checks.close(None);self.tmp.cleanup()
+ async def test_apply_requires_read_and_saves_verified_or_partial_result(self):
+  identity=self.rows[0]['id']
+  with self.assertRaisesRegex(ValueError,'Read this robot'):self.audit.preview(identity,'joint_apply')
+  preview=self.audit.preview(identity)
+  read_job=dict(id='1'*32,detail=preview['detail'],**preview['context'])
+  await self.audit.execute(read_job,SimpleNamespace(ssh=AsyncMock(return_value={'audit':audit()})))
+  preview=self.audit.preview(identity,'joint_apply')
+  for outcome in ('success','failed','unknown'):
+   job=dict(id='2'*32,operation='joint_apply',status='running',detail=preview['detail'],**preview['context'])
+   writes=[dict(id=10,field='pwm_slope',before=100,expected=255,actual=255 if outcome=='success' else None,status=outcome)]
+   session=SimpleNamespace(ssh=AsyncMock(return_value={'before':audit(),'audit':audit(),'writes':writes}))
+   await self.audit.execute(job,session)
+   self.assertEqual(job['config_result'],'verified' if outcome=='success' else 'failed')
+   self.assertEqual(job['status'],'running' if outcome=='success' else 'failed')
+   self.assertEqual(self.audit.view(identity)['latest']['result']['writes'],writes)
+   source=session.ssh.call_args.args[0][-1]
+   compile(source,'remote-config','exec')
+   self.assertIn('configure(',source)
+   self.assertTrue(self.jobs.job('2'*32)['mutation_started'])
+ async def test_unknown_servo_write_resolved_by_read_not_policy_query(self):
+  identity=self.rows[0]['id'];context=self.jobs.context(identity)
+  self.jobs.save(dict(id='3'*32,operation='joint_apply',status='unknown',mutation_started=True,**context))
+  self.assertTrue(self.jobs.unresolved(identity,'joint_apply'))
+  self.assertFalse(self.jobs.unresolved(identity,'load_slot'))
+  self.jobs.resolve(dict(id='4'*32,operation='refresh',**context))
+  self.assertTrue(self.jobs.unresolved(identity,'joint_apply'))
+  self.jobs.resolve(dict(id='5'*32,operation='joint_readback',**context))
+  self.assertFalse(self.jobs.unresolved(identity,'joint_apply'))
  async def test_save_isolation_versions_readback(self):
   identity=self.rows[0]['id'];initial=self.audit.view(identity)
-  with self.assertRaisesRegex(ValueError,'Review and save'):self.audit.preview(identity)
+  first=self.audit.preview(identity)
+  self.assertEqual(first['detail']['revision'],0)
+  first_job=dict(id='e'*32,detail=first['detail'],**first['context'])
+  await self.audit.execute(first_job,SimpleNamespace(ssh=AsyncMock(return_value={'audit':audit()})))
+  self.assertFalse(self.audit.view(identity)['confirmed'])
+  self.assertIsNotNone(self.audit.view(identity)['latest'])
   body=dict(revision=0,expected=defaults(),script=initial['script'],notes='Verified assembly');self.audit.save(identity,body)
   with self.assertRaisesRegex(ValueError,'changed'):self.audit.save(identity,body)
   self.assertFalse(self.audit.view(self.rows[1]['id'])['confirmed']);preview=self.audit.preview(identity)

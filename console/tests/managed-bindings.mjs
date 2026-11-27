@@ -13,4 +13,10 @@ press();mapper.poll(pad,80,true);press(4,5);assert.equal(mapper.poll(pad,90,true
 assert.equal(mapper.poll(pad,100,false),null);assert.equal(mapper.poll(pad,110,true),null,'input switch requires neutral');
 press();mapper.poll(pad,120,true);press(4,5);assert.equal(mapper.poll(pad,400,true),null,'stall disarms');
 mapper.configure(bindings,'robot-b');assert.equal(mapper.poll(pad,410,true),null,'robot switch disarms');
+mapper.configure({beautiful_chicken:{bindings:{keyboard:[{code:'Digit6',event:'press'}],browser_gamepad:[{mapping:'standard',buttons:['LB','Y'],event:'press'}]}}},'robot-c');
+assert.equal(mapper.keyboard('Digit6'),'beautiful_chicken');
+press();mapper.poll(pad,420,true);press(4,3);
+assert.equal(mapper.poll(pad,430,true),'beautiful_chicken');
+assert.equal(mapper.poll(pad,440,true),null,'holding LB+Y does not repeat');
+press(3);assert.equal(mapper.poll(pad,450,true),null,'Y alone does not trigger');
 console.log('PASS: custom bindings preserve native priority, edge semantics, input selection, neutral arming and stall handling.');

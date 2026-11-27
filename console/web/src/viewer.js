@@ -11,9 +11,9 @@ export class Viewer {
     const gl=this.renderer.getContext(), debug=gl.getExtension('WEBGL_debug_renderer_info');
     this.software=!!debug && /swiftshader|llvmpipe|softpipe|software/i.test(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL));
     // Bound raster work on large/high-DPI windows, especially CPU-rendered WebGL.
-    this.pixelBudget=this.software?350000:1000000;
+    this.pixelBudget=this.software?1200000:3000000;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.05;
+    this.renderer.toneMappingExposure = 1.0;
     this.renderer.shadowMap.enabled = !this.software;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.camera = new THREE.PerspectiveCamera(36, 1, 0.01, 20);
@@ -26,21 +26,24 @@ export class Viewer {
     this.controls.maxDistance = 2;
     this.controls.maxPolarAngle = Math.PI * 0.9;
     this.reset();
-    const ambient = new THREE.HemisphereLight(0xe5f0ff, 0x41434b, 1.6);
+    const ambient = new THREE.HemisphereLight(0xffffff, 0xbcc8d7, 1.5);
     ambient.position.set(0, 0, 1);
     this.scene.add(ambient);
-    const light = new THREE.DirectionalLight(0xfff5e6, 2.2);
+    const light = new THREE.DirectionalLight(0xfffaf3, 2.4);
     light.position.set(0.5, -0.6, 0.9);
     light.castShadow = true;
-    light.shadow.mapSize.set(1024, 1024);
+    light.shadow.mapSize.set(2048, 2048);
     Object.assign(light.shadow.camera, {left:-0.3, right:0.3, top:0.3, bottom:-0.3, near:0.1, far:2});
     light.shadow.normalBias = 0.0004;
     light.shadow.bias = -0.0001;
     this.scene.add(light);
-    const rim = new THREE.DirectionalLight(0xadcfff, 1.2);
+    const fill = new THREE.DirectionalLight(0xeaf2ff, 0.6);
+    fill.position.set(-0.5, -0.4, 0.35);
+    this.scene.add(fill);
+    const rim = new THREE.DirectionalLight(0xdce8ff, 0.8);
     rim.position.set(-1, 1, 1);
     this.scene.add(rim);
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShadowMaterial({opacity:0.23}));
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShadowMaterial({opacity:0.16}));
     floor.position.z = -0.006;
     floor.receiveShadow = true;
     this.scene.add(floor);
@@ -65,7 +68,7 @@ export class Viewer {
     this.resize = new ResizeObserver(() => {
       const { width, height } = canvas.getBoundingClientRect();
       if(!width||!height)return;
-      this.renderer.setPixelRatio(Math.min(devicePixelRatio,this.software?1:1.5,Math.sqrt(this.pixelBudget/(width*height))));
+      this.renderer.setPixelRatio(Math.min(devicePixelRatio,this.software?1.5:2,Math.sqrt(this.pixelBudget/(width*height))));
       this.renderer.setSize(width, height, false);
       this.camera.aspect = width / height;
       this.camera.updateProjectionMatrix();
@@ -91,7 +94,9 @@ export class Viewer {
       this.grid.geometry.dispose();
       this.grid.material.dispose();
     }
-    this.grid = new THREE.GridHelper(1.4, 28, dark ? 0x526875 : 0x9aaab4, dark ? 0x2d3b45 : 0xd0d9df);
+    this.grid = new THREE.GridHelper(1.4, 28, dark ? 0x63748b : 0xaab8cb, dark ? 0x45556c : 0xcbd5e3);
+    this.grid.material.transparent = true;
+    this.grid.material.opacity = 0.45;
     this.grid.rotation.x = Math.PI / 2;
     this.grid.position.z = -0.005;
     this.scene.add(this.grid);
@@ -119,13 +124,15 @@ export class Viewer {
       manager.onError = url => reject(new Error(`模型资源加载失败：${url}`));
     });
     const loader = new URDFLoader(manager);
-    this.robot = await loader.loadAsync('/models/alpha-full/robot.urdf');
+    this.robot = await loader.loadAsync('/models/openchicken-20261127/robot.urdf');
     await ready;
     this.robot.traverse(node => {
       if (node.isMesh) {
         node.geometry.computeVertexNormals();
-        node.material = new THREE.MeshStandardMaterial({color:node.material.color,
-          roughness:0.7, metalness:0.06, side:THREE.DoubleSide});
+        // The RL appearance palette is sRGB; URDFLoader reads its numbers as linear.
+        const color = node.material.color.clone().convertSRGBToLinear();
+        node.material = new THREE.MeshStandardMaterial({color,
+          roughness:0.38, metalness:0.03, side:THREE.DoubleSide});
         node.castShadow = true;
         node.receiveShadow = true;
         node.userData.originalColor = node.material.color.clone();
@@ -175,7 +182,7 @@ export class Viewer {
     // Highlight this link's visuals, not every downstream joint.
     for (const child of link?.children || []) {
       if (child.isURDFJoint) continue;
-      child.traverse(node => { if (node.isMesh) node.material.color.lerp(new THREE.Color(0x67dbbd), 0.4); });
+      child.traverse(node => { if (node.isMesh) node.material.color.lerp(new THREE.Color(0xffb52e), 0.65); });
     }
   }
 }

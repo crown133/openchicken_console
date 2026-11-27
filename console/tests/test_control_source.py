@@ -51,7 +51,7 @@ class SourceTests(unittest.IsolatedAsyncioTestCase):
         def gate():
             if not allowed:raise ValueError('source changed')
         rpc=SimpleNamespace(call=AsyncMock(),close=AsyncMock());errors=[]
-        stream=ControlStream(lambda:rpc,lambda:rpc,lambda:None,lambda:None,lambda *a:errors.append(a),gate)
+        stream=ControlStream(lambda:rpc,lambda:None,lambda *a:errors.append(a),gate)
         stream.submit('drive',{'vx':.1,'vy':0,'vyaw':0,'deadline':time.monotonic()+.2})
         allowed=False
         await asyncio.sleep(.01)

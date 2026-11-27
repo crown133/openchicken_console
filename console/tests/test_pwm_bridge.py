@@ -61,8 +61,13 @@ class PwmAgentTests(unittest.IsolatedAsyncioTestCase):
         agent=await self.run_command('pad_command',{'actions':['chirp']})
         self.assertEqual(agent.rpc.call.call_args.args,('robot.sound',{'tag':'chirp'}))
         agent.pwm_rpc.call.assert_not_called()
-    async def test_lt_normalized_value_forwarded_separately(self):
-        agent=await self.run_command('pad_input',{'velocity':{'vx':0,'vy':0,'vyaw':0},'head':None,'pose':None,'mouth':.75,'wheee':True})
-        method,params=agent.pwm_rpc.call.call_args.args
-        self.assertEqual(params['action'],'trigger');self.assertEqual(params['value'],.75)
-        self.assertEqual(params['source'],'console')
+    async def test_lt_only_uses_robot_mouth_no_pwm_bypass(self):
+        agent=await self.run_command('pad_input',{'velocity':{'vx':0,'vy':0,'vyaw':0},'head':None,'pose':None,'mouth':.75,'wheee':True,'crow':False})
+        from unittest.mock import call
+        self.assertIn(call('robot.mouth', {'open':.75}), agent.rpc.call.call_args_list)
+        agent.pwm_rpc.call.assert_not_called()
+
+    async def test_normal_slider_uses_robot_mouth(self):
+        agent=await self.run_command('mouth',{'open':.5})
+        self.assertEqual(agent.rpc.call.call_args.args,('robot.mouth',{'open':.5}))
+        agent.pwm_rpc.call.assert_not_called()

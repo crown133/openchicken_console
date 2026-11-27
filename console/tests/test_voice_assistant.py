@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).parent))
 from host.server import Console
+from host import voice_agent
 from host.voice_assistant import VoiceAssistant
 from test_qwen_voice import FakeQwen, MIC, delta
 from test_voice_out import VoiceFixture, endpoint
@@ -42,6 +43,26 @@ class VoiceAssistantTests(VoiceFixture):
         if hasattr(self, 'console'):
             self.console.context.destroy(linger=0)
         await super().asyncTearDown()
+
+    async def test_model_is_told_when_the_robot_state_changes(self):
+        self.assistant = await self.serve([])
+        sent = []
+        class Talk:
+            async def set_speech(self, speech, instructions):
+                sent.append(instructions)
+        class Agent:
+            control, text = True, '机器人坐着'
+            def summary(self):
+                return self.text
+        self.assistant.talk, self.assistant.agent = Talk(), Agent()
+        self.assistant.instructions()
+        with mock.patch.object(asyncio, 'sleep', side_effect=[None, None, asyncio.CancelledError]):
+            self.assistant.agent.text = '机器人已站起并使能'
+            with self.assertRaises(asyncio.CancelledError):
+                await self.assistant.watch()
+        self.assertEqual(len(sent), 1)  # once per change, not every tick
+        self.assertIn('当前状态：机器人已站起并使能', sent[0])
+        self.assistant.talk = self.assistant.agent = None
 
     async def test_requires_key_and_audio_endpoint(self):
         self.assistant = await self.serve([])
@@ -126,7 +147,7 @@ class VoiceAssistantTests(VoiceFixture):
         self.assertEqual(session['modalities'], ['text'])
         self.assertEqual(session['audio']['output']['voice'], 'Momo')
         self.assertIn('只会鸡叫', session['instructions'])
-        self.assertEqual(len(session['tools']), 8)
+        self.assertEqual(len(session['tools']), len(voice_agent.tools()))
         status = self.assistant.status()
         self.assertEqual((status['speech'], status['voice'], status['agent']['control']), (False, 'Momo', False))
 

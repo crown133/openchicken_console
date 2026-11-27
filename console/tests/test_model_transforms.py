@@ -52,14 +52,14 @@ def baked_transforms():
     return body_rows, part_rows
 
 
-def reference_poses():
+def reference_poses(source_path=None):
     """Independent MJCF quaternion FK, also consumed by the browser loader test."""
-    source = ET.parse(ROOT/'models/alpha-full/source.mjcf.xml').getroot()
+    source = ET.parse(source_path or ROOT/'models/alpha-full/source.mjcf.xml').getroot()
     bodies = list(source.find('worldbody').iter('body'))
     indices = {id(body): i for i, body in enumerate(bodies)}
     parents = {id(child): indices[id(body)] for body in bodies for child in body.findall('body')}
-    zero = {name: 0 for _, name, _, _ in JOINTS}
-    cases = [('zero', zero), ('home', {name: home for _, name, _, home in JOINTS})]
+    zero = {joint.get('name'): 0 for joint in source.findall('.//worldbody//joint')}
+    cases = [('zero', zero), ('home', dict(zero, **{name: home for _, name, _, home in JOINTS}))]
     cases += [(f'{name}:{angle}', dict(zero, **{name: angle})) for name in zero for angle in (-0.3, 0.3)]
     poses = []
     for name, angles in cases:

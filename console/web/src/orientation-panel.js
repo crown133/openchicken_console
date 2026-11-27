@@ -1,6 +1,6 @@
 import {displayAttitude, relativeAttitude} from './attitude.js?v=20261029-fusion-monitor';
 import {rawImu} from './imu_raw.js';
-import {tr} from './i18n.js?v=20261101-commissioning';
+import {tr} from './i18n.js?v=20261127-i18n';
 
 // Browser-session display zero only; never writes telemetry, robot settings or 3D pose.
 export class OrientationPanels {

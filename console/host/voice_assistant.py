@@ -5,7 +5,6 @@ host; nothing secret reaches the browser or the frame. Spoken replies are off by
 a chicken and only crows unless "语音对话" is switched on. Motion tools need "允许语音控制".
 """
 import asyncio
-import json
 from collections import deque
 import time
 
@@ -35,6 +34,7 @@ class VoiceAssistant:
         self.speech = False
         self.voice = VOICES[0]
         self.agent = None
+        self.told = ''
 
     def robot_config(self, robot_id):
         config = self.console.readonly
@@ -83,11 +83,19 @@ class VoiceAssistant:
         return self.agent.human_input(owner, message) if self.agent else True
 
     def instructions(self):
-        return voice_agent.instructions(self.speech, bool(self.agent and self.agent.control))
+        self.told = self.agent.summary() if self.agent else ''
+        return voice_agent.instructions(self.speech, bool(self.agent and self.agent.control), self.told)
 
     async def retune(self):
         if self.talk:
             await self.talk.set_speech(self.speech, self.instructions())
+
+    async def watch(self):
+        """Tell the model when the robot's situation changes (stood up, sat, lost control ...)."""
+        while True:
+            await asyncio.sleep(.5)
+            if self.talk and self.agent and self.agent.summary() != self.told:
+                await self.retune()
 
     async def set_speech(self, enabled):
         self.speech = bool(enabled)
@@ -129,18 +137,15 @@ class VoiceAssistant:
 
     async def on_tool(self, name, arguments):
         output = await self.agent.call(name, arguments)
-        if name == 'sound' and self.talk and output.startswith('已'):  # the mic must not hear the crow
-            try:
-                seconds = float(json.loads(arguments).get('seconds', 1.))
-            except (ValueError, TypeError, AttributeError):
-                seconds = 1.
-            crow = 'crow' in arguments
-            self.talk.mute(1.5 if crow else max(.2, min(voice_agent.SOUND_SECONDS, seconds)))
+        remaining = self.agent.sound_until - time.monotonic()
+        if self.talk and remaining > 0:  # the mic must not hear the robot crow
+            self.talk.mute(remaining)
         return output
 
     async def run(self, config, url, key):
         def started(talk):
             self.talk, self.state = talk, 'listening'
+        watcher = asyncio.create_task(self.watch())
         try:
             await qwen_voice.converse(self.console.context, config, url, key, self.mic_command,
                                       voice=self.voice, instructions=self.instructions(),
@@ -155,6 +160,7 @@ class VoiceAssistant:
             self.state, self.error = 'error', str(exc) or type(exc).__name__
             self.console.event(self.robot_id, '语音对话出错：' + self.error)
         finally:
+            watcher.cancel()
             self.talk = None
             if self.agent:
                 self.agent.cancel('对话结束')

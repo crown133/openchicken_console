@@ -5,3 +5,8 @@
 .servo-audit{margin:16px 0;padding:16px;border:1px solid var(--line);min-width:0}.servo-audit[hidden]{display:none}.servo-audit p{margin:10px 0}.servo-table-scroll{max-width:100%;overflow:auto}.servo-audit table{width:100%;min-width:820px;border-collapse:collapse}.servo-audit td,.servo-audit th{padding:8px;text-align:left;border-bottom:1px solid var(--line)}.servo-audit input,.servo-audit select{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--line);padding:7px;width:100%;min-width:0;box-sizing:border-box}.servo-audit td input{width:110px}.servo-audit form>label{display:block;margin-top:12px}.servo-audit pre{max-height:240px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}.management-preview input[type=checkbox]{width:auto}
 
 .servo-audit td input.joint-note{width:180px}.servo-audit td select[name^=mechanical-]{min-width:115px}
+.servo-audit [data-measured]{color:var(--text);display:block;min-height:1.5em;margin-bottom:6px;white-space:nowrap}.servo-audit .servo-different [data-measured]{color:var(--accent-text)}.servo-audit table th{white-space:nowrap}.servo-audit .servo-registers{margin:16px 0}.servo-audit details label{display:block;margin:12px 0}.servo-audit [data-servo-progress]{overflow-wrap:anywhere}
+
+.servo-audit td select[name^=direction-]{min-width:110px}.servo-audit td input[type=number]{width:85px}.servo-audit td input[name^=offset-]{width:110px}
+
+.runtime-maintenance{display:flex;align-items:center;gap:16px;justify-content:space-between;flex-wrap:wrap}.runtime-maintenance[hidden]{display:none}.runtime-maintenance span{overflow-wrap:anywhere;flex:1;min-width:200px}

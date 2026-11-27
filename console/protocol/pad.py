@@ -8,7 +8,7 @@ from pathlib import Path
 VERSION = 'openchicken-xbox-v3'
 DEFAULTS = json.loads(Path(__file__).with_name('pad-defaults.json').read_text())
 LIMITS = {'vx': .4, 'vy': .3, 'vyaw': 1.}
-BINDINGS = dict(lb_a='sit_toggle', lb_down='ground_pick', lb_left='kick_left', lb_right='kick_right', lb_up='roulade')
+BINDINGS = dict(lb_a='sit_toggle', lb_down='ground_pick', lb_left='kick_left', lb_right='kick_right', lb_up='roulade', lb_y='')
 
 
 def number(value, low, high):
@@ -57,7 +57,7 @@ def load_profile(path):
     raw = Path(path).read_bytes()
     config = tomllib.loads(raw.decode())
     bindings = dict(BINDINGS, **config.get('pad', {}))
-    if set(bindings) != set(BINDINGS) or any(not isinstance(skill, str) or not skill for skill in bindings.values()):
+    if set(bindings) != set(BINDINGS) or any(not isinstance(skill, str) or (not skill and key != 'lb_y') for key, skill in bindings.items()):
         raise ValueError('Invalid native pad skill bindings')
     selected = {key: config[key] for key in DEFAULTS if key in config}
     params = parameters(selected)

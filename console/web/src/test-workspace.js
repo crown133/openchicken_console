@@ -1,5 +1,6 @@
-import { inventoryItems, summarize } from './initialization-view.js';
-import { english } from './i18n.js?v=20261101-commissioning';
+import { errorSummary } from './error-summary.js';
+import { inventoryItems, summarize } from './initialization-view.js?v=20261127-i18n';
+import { english } from './i18n.js?v=20261127-i18n';
 import { stages } from './commissioning-steps.js?v=20261101-early-zmq';
 import { sshCredentials } from './ssh-credentials.js';
 const t=(zh,en)=>english?en:zh;
@@ -80,8 +81,16 @@ export class TestWorkspace {
   if(this.rendering)return;this.rendering=true;
   try{
    const guide=document.getElementById('test-guide');if(!guide)return;
-   // Preserve the editable N03 form across unrelated status updates.
-   const jointNode=this.management.joints.root;jointNode.remove();
+   const jointNode=this.management.joints.root;
+   const jointTarget=JSON.stringify([this.row?.id,this.row?.address,this.row?.ssh_user,this.row?.ssh_port]);
+   // Keep native dropdowns and focus intact during unrelated status polling.
+   if(this.stage==='N03'&&this.jointTarget===jointTarget&&guide.querySelector('[data-joint-slot]')?.contains(jointNode)){
+    const button=guide.querySelector('[data-action=joint]');
+    if(button)button.disabled=!this.row||this.ssh.busy||this.management.working||this.management.data?.busy;
+    this.live();return;
+   }
+   this.jointTarget=jointTarget;
+   jointNode.remove();
    const stage=stages[this.index??0],check=this.stage==='N03'?'joint':this.index<6?'stage_'+this.stage:null;
    let html=`<div class="stage-heading"><div><h2>${this.stage} · ${esc(pick(stage[1]))}</h2></div>${check?this.action(this.stage==='N03'?t('读取并比较','Read & compare'):t('检查本阶段','Check this phase'),check):''}</div><p class="phase-operation" role="status" data-phase-operation></p><div class="test-card-list">`;
    const records={N01:{system:0,identity:2},N02:{interfaces:0},N04:{audio:0},N05:{robotd:0,sockets:1},N06:{runtime:0}};
@@ -131,13 +140,13 @@ export class TestWorkspace {
   try{
    this.message='';this.management.operationError='';
    if(action==='connections'){this.connection.showModal();return;}
-   if(action==='monitor'){window.open(`${english?'/en/':'/'}?robot=${encodeURIComponent(this.row.robot_id)}`,'_blank','noopener');return;}
+   if(action==='monitor'){window.open(`${english?'/en/':'/cn/'}?robot=${encodeURIComponent(this.row.robot_id)}`,'_blank','noopener');return;}
    if(action.startsWith('tab:')){this.management.selectTab(action.slice(4));return;}
    if(action.startsWith('stage_')){
     if(!this.ssh.trusted||!sshCredentials.get(this.row)){this.connection.showModal();this.ssh.$('ssh-message').textContent=t('先确认指纹并填写 SSH 密码，然后返回执行检查。','Verify the fingerprint and enter the SSH password, then run the check.');return;}
     await this.ssh.run(action);return;
    }
-   if(action==='joint'){if(!this.management.joints.data?.confirmed||this.management.joints.dirty){this.message=t('先保存本机期望值','Save this robot’s expectations first');this.live();return;}await this.management.preview('joint_readback');return;}
+   if(action==='joint'){await this.management.joints.read();return;}
    if(action==='install-configd'){await this.management.installConfigd();return;}
    await this.management.preview(action);
   }catch(e){this.message=e.message;this.live();}
@@ -157,9 +166,9 @@ export class TestWorkspace {
   const voltage=state?.system?.voltage,power=state?.system?.external_power;
   update('power-live',live?t('实机反馈','Robot feedback'):telemetryText,live?`${Number.isFinite(voltage)?voltage.toFixed(2)+' V':'—'} · ${power===true?t('供电已接入','Power connected'):power===false?t('供电未接入','Power disconnected'):t('供电未知','Power unknown')}`:'');
   const status=document.querySelector('[data-phase-operation]'),op=this.management.lastOperation;
-  const phaseOp=op&&(op.operation==='joint_readback'?this.stage==='N03':op.operation==='refresh'?this.stage==='N06':op.operation?.startsWith('configd_')||op.operation?.startsWith('pad_')?this.stage==='N05':false);
+  const phaseOp=op&&(['joint_readback','joint_apply'].includes(op.operation)?this.stage==='N03':op.operation==='refresh'?this.stage==='N06':op.operation?.startsWith('configd_')||op.operation?.startsWith('pad_')?this.stage==='N05':false);
   const active=phaseOp?op:job?.check==='stage_'+this.stage?job:null;
-  const brief=error=>error?String(error).split('\n')[0].slice(0,140)+' · '+t('详情见诊断记录','See Diagnostics'):'';
+  const brief=error=>error?errorSummary(error)+' · '+t('详情见诊断记录','See Diagnostics'):'';
   if(status)status.textContent=this.message||brief(this.management.operationError)||(active?`${jobLabels[active.status]||active.status}${active.error?' · '+brief(active.error):''}`:'');
   const managementSummary=document.querySelector('[data-management-summary]');if(managementSummary)managementSummary.textContent=this.management.operationError?brief(this.management.operationError):op?`${jobLabels[op.status]||op.status}${op.error?' · '+brief(op.error):''}`:'';
  }

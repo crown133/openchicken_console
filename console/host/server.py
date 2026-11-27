@@ -15,6 +15,7 @@ import zmq.asyncio
 
 from agent.simulator import serve
 from host.recording import Recorder
+from host.browser_lifetime import BrowserLifetime
 from host.robot_registry import install_registry
 from host.ssh_checks import install_ssh_checks
 from host.policy_management import install_management
@@ -193,6 +194,7 @@ class Console:
         self.readonly = readonly
         self.clients = set()
         self.runtime_owners = {}
+        self.maintenance_robots = set()
         from host.voice_assistant import VoiceAssistant
         self.voice = VoiceAssistant(self)
 
@@ -290,6 +292,8 @@ class Console:
                 state = unknown_state(profile['robot_id'])
                 state.update(online=False, profile_id=profile['id'], configured=False)
                 states.append(state)
+        for state in states:
+            state['runtime_maintenance'] = state['robot_id'] in self.maintenance_robots
         empty = dict(unknown_state(''), online=False, empty=True) if not states else None
         return dict(type='state', robots=states, empty_state=empty, events=list(self.events),
                     recording=dict(self.recorder.status(), dropped=self.record_drops), owner=owner,
@@ -300,6 +304,8 @@ class Console:
         if robot_id not in self.connections:
             raise ValueError('此设备仅提供历史快照，未连接真实控制后端')
         conn = self.connections[robot_id]
+        if robot_id in self.maintenance_robots and kind not in ('relax','estop','release'):
+            raise ValueError('Runtime stopped for commissioning; restore services in Monitor first')
         if conn.readonly:
             raise ValueError('真实监控为只读，不提供控制通道')
         if conn.runtime:
@@ -412,7 +418,7 @@ class Console:
         if kind in ('release', 'relax', 'estop') or (kind == 'pad_command' and any(a in ('rest', 'shutdown') for a in payload.get('actions', []))):
             self.runtime_owners.pop(robot_id, None)
             leases.pop(robot_id, None)
-        if kind not in ('drive', 'pad_input'): self.event(robot_id, ('已发送 ' if notification(message) else '运控 ')+kind)
+        if kind not in ('drive', 'pad_input', 'mouth'): self.event(robot_id, ('已发送 ' if notification(message) else '运控 ')+kind)
         self.record('command', dict(robot_id=robot_id, type=kind, payload=message.get('payload'), result=result))
         return result
 
@@ -460,6 +466,7 @@ class Console:
         from host.workspace_session import WorkspaceSession
         session = WorkspaceSession(self, owner, leases, request.query.get('mode', 'monitor'))
         self.clients.add(ws)
+        request.app['browser_lifetime'].connected(ws)
         async def stream():
             try:
                 while not ws.closed:
@@ -520,6 +527,7 @@ class Console:
                 await self.release(owner, robot_id, leases)
             session.detach()
             self.clients.discard(ws)
+            request.app['browser_lifetime'].disconnected(ws)
             await ws.close()
         return ws
 
@@ -537,7 +545,7 @@ class Console:
         self.context.term()
 
 
-def create_app(snapshot=None, record_root=None, demos=3, readonly=None, registry_path=None):
+def create_app(snapshot=None, record_root=None, demos=3, readonly=None, registry_path=None, browser_exit_delay=0):
     console = Console(snapshot, record_root, demos, readonly)
     @web.middleware
     async def local_only(request, handler):
@@ -546,6 +554,8 @@ def create_app(snapshot=None, record_root=None, demos=3, readonly=None, registry
         return await handler(request)
     app = web.Application(client_max_size=8192, middlewares=[local_only])
     app['console'] = console
+    app['browser_lifetime'] = BrowserLifetime(browser_exit_delay)
+    app.on_shutdown.append(app['browser_lifetime'].close)
     install_registry(app, console, registry_path or ROOT/'config'/'robots.json')
     checks = install_ssh_checks(app, console.registry)
     install_management(app, checks)
@@ -553,6 +563,8 @@ def create_app(snapshot=None, record_root=None, demos=3, readonly=None, registry
     app.on_startup.append(console.start)
     app.on_cleanup.append(console.close)
     async def index(request):
+        if request.path == '/':
+            raise web.HTTPFound('/en/' + ('?' + request.query_string if request.query_string else ''))
         return web.FileResponse(ROOT/'web'/'index.html', headers={'Cache-Control': 'no-store'})
     async def health(request):
         return web.json_response(dict(mode=('runtime' if readonly['protocol']==RUNTIME_PROTOCOL else 'readonly-observation' if readonly['protocol']==OBSERVATION_PROTOCOL else 'readonly-orientation' if readonly['protocol']==FUSION_PROTOCOL else 'readonly-power' if readonly['protocol']==POWER_PROTOCOL else 'readonly-sensors' if readonly['protocol']==SENSOR_PROTOCOL else 'readonly-t3' if readonly['protocol']==JOINT_PROTOCOL else 'readonly-t1') if readonly else 'local-simulation', real_motion=bool(readonly and readonly['protocol']==RUNTIME_PROTOCOL and readonly.get('control_endpoint')),
@@ -572,12 +584,14 @@ def create_app(snapshot=None, record_root=None, demos=3, readonly=None, registry
         return web.FileResponse(path, headers={'Content-Disposition': f'attachment; filename="{path.name}"'})
     app.router.add_get('/', index)
     app.router.add_get('/en/', index)
+    app.router.add_get('/cn/', index)
     async def legacy_commissioning(request):
         query = dict(request.query, mode='commissioning')
         from urllib.parse import urlencode
-        raise web.HTTPFound(('/en/' if request.path.startswith('/en/') else '/')+'?'+urlencode(query))
+        raise web.HTTPFound(('/cn/' if request.path.startswith('/cn/') else '/en/')+'?'+urlencode(query))
     app.router.add_get('/commissioning/', legacy_commissioning)
     app.router.add_get('/en/commissioning/', legacy_commissioning)
+    app.router.add_get('/cn/commissioning/', legacy_commissioning)
     app.router.add_get('/api/health', health)
     app.router.add_get('/api/recordings', recordings)
     app.router.add_get('/api/recordings/{id}', download)
@@ -589,6 +603,7 @@ def create_app(snapshot=None, record_root=None, demos=3, readonly=None, registry
         from host.workspace_session import WorkspaceSession
         observer = WorkspaceSession(console, 'commissioning-observer', {}, 'commissioning')
         console.clients.add(ws)
+        app['browser_lifetime'].connected(ws)
         async def send():
             try:
                 while not ws.closed:
@@ -611,6 +626,7 @@ def create_app(snapshot=None, record_root=None, demos=3, readonly=None, registry
             sender.cancel()
             await asyncio.gather(sender, return_exceptions=True)
             console.clients.discard(ws)
+            app['browser_lifetime'].disconnected(ws)
         return ws
     app.router.add_get('/commissioning/ws', commissioning_stream)
     app.router.add_get('/ws', console.websocket)
@@ -630,8 +646,11 @@ if __name__ == '__main__':
     parser.add_argument('--readonly-config', type=Path, help='pinned CURVE T1 system-only robot connection')
     parser.add_argument('--registry', type=Path, help='local robot dossier registry')
     parser.add_argument('--demos', type=int, default=None)
+    parser.add_argument('--browser-exit-delay', type=float, default=30,
+                        help='exit seconds after the last browser disconnects; 0 keeps the server running (default: 30)')
     args = parser.parse_args()
     config_path = args.robot_config or args.readonly_config
     config = load_config(config_path, 'host') if config_path else None
     demos = args.demos if args.demos is not None else (0 if config else 3)
-    web.run_app(create_app(args.snapshot, demos=demos, readonly=config, registry_path=args.registry), host='127.0.0.1', port=args.port)
+    web.run_app(create_app(args.snapshot, demos=demos, readonly=config, registry_path=args.registry,
+                           browser_exit_delay=args.browser_exit_delay), host='127.0.0.1', port=args.port)

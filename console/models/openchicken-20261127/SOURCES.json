@@ -1,0 +1,224 @@
+[
+  {
+    "source_path": "/home/cyz/openchicken/openchicken_rl/src/mjlab_openchicken/robot/openchicken/robot_walk.xml",
+    "destination": "source.mjcf.xml",
+    "size": 32725,
+    "sha256": "da4fa9cbf58fad7e2da7cc8b5c0a6e530bbc342cec9a27aafda0969559353ac0"
+  },
+  {
+    "source_path": "/home/cyz/openchicken/openchicken_rl/src/mjlab_openchicken/robot/openchicken/assets/openchicken_yaw_roll_motion.stl",
+    "destination": "assets/openchicken_yaw_roll_motion.stl",
+    "size": 435484,
+    "sha256": "ade57a244c63e503c3fcfaa1307efa5af2b728778ae82afd301264daa6636c0e"
+  },
+  {
+    "source_path": "/home/cyz/openchicken/openchicken_rl/src/mjlab_openchicken/robot/openchicken/assets/openchicken_bottom_head.stl",
+    "destination": "assets/openchicken_bottom_head.stl",
+    "size": 1211484,
+    "sha256": "3bcc1e8e321152116c8afbbc6349eb2dee0128369218e17be7bce0af0f847e6b"
+  },
+  {
+    "source_path": "/home/cyz/openchicken/openchicken_rl/src/mjlab_openchicken/robot/openchicken/assets/openchicken_upper_head.stl",
+    "destination": "assets/openchicken_upper_head.stl",
+    "size": 2605884,
+    "sha256": "d7670b9b2420ca0db8c67a490164c1c527efeb5fff0062c160517738c578d883"
+  },
+  {
+    "source_path": "/home/cyz/openchicken/openchicken_rl/src/mjlab_openchicken/robot/openchicken/assets/openchicken_comb.stl",
+    "destination": "assets/openchicken_comb.stl",
+    "size": 255984,
+    "sha256": "0ab10f5343d610309c04f265c51bd6e98b0c7e3ec35b0abb8d508dcac0fca0c5"
+  },
+  {
+    "source_path": "/home/cyz/openchicken/openchicken_rl/src/mjlab_openchicken/robot/openchicken/assets/openchicken_lower_beak.stl",
+    "destination": "assets/openchicken_lower_beak.stl",
+    "size": 289284,
+    "sha256": "9f10b4ee617d07e12e42b2e3acd76fa8b7ee625852cc8f00732cdda2c5cd1d3d"
+  },
+  {
+    "source_path": "/home/cyz/openchicken/openchicken_rl/src/mjlab_openchicken/robot/openchicken/assets/xl330.stl",
+    "destination": "assets/xl330.stl",
+    "size": 206384,
+    "sha256": "c9f6bf7dd9d8b307a4174b40ff12517b3ea470e5535319a5b7dcce4ba52cdfe1"
+  },
+  {
+    "source_path": "/home/cyz/openchicken/openchicken_rl/src/mjlab_openchicken/robot/openchicken/assets/trunk_base.stl",
+    "destination": "assets/trunk_base.stl",
+    "size": 184984,
+    "sha256": "fabfecefb73fbdc027e0fc8fc482a3857b86682a8dac0ca2ed88ae3011c01659"
+  },
+  {
+    "source_path": "/home/cyz/openchicken/openchicken_rl/src/mjlab_openchicken/robot/openchicken/assets/sole_right.stl",
+    "destination": "assets/sole_right.stl",
+    "size": 794484,
+    "sha256": "a4f5c114aae7137d559cacfb71d77c981588850335de5a09a14f95a4192a218f"
+  },
+  {
+    "source_path": "/home/cyz/openchicken/openchicken_rl/src/mjlab_openchicken/robot/openchicken/assets/power_support.stl",
+    "destination": "assets/power_support.stl",
+    "size": 641684,
+    "sha256": "cb43ba9351f51559f49ffc89679478288cfe6e9682b31898397406165b520cbe"
+  },
+  {
+    "source_path": "/home/cyz/openchicken/openchicken_rl/src/mjlab_openchicken/robot/openchicken/assets/foot_right.stl",
+    "destination": "assets/foot_right.stl",
+    "size": 995784,
+    "sha256": "8ffa894b29578edc78f5e982a7d89a8f5e4fa1dc27232b88c22a8a0a74cfbaa7"
+  },
+  {
+    "source_path": "/home/cyz/openchicken/openchicken_rl/src/mjlab_openchicken/robot/openchicken/assets/foot_left.stl",
+    "destination": "assets/foot_left.stl",
+    "size": 996184,
+    "sha256": "5de2622a7b894e0fc9988dc6cff6579ee1dc818ffaddd0319f49cf5d5bd05587"
+  },
+  {
+    "source_path": "/home/cyz/openchicken/openchicken_rl/src/mjlab_openchicken/robot/openchicken/assets/yaw2roll.stl",
+    "destination": "assets/yaw2roll.stl",
+    "size": 620284,
+    "sha256": "56ce1110e43c2279c6580f79a2a8c9e3f91b3bf5cdf8cf00b1caa3cab127a6a7"
+  },
+  {
+    "source_path": "/home/cyz/openchicken/openchicken_rl/src/mjlab_openchicken/robot/openchicken/assets/upper_leg_left.stl",
+    "destination": "assets/upper_leg_left.stl",
+    "size": 612584,
+    "sha256": "b84e46d681cb971029e421c252de85e2f31e8858abee610dc26cd18037ef0224"
+  },
+  {
+    "source_path": "/home/cyz/openchicken/openchicken_rl/src/mjlab_openchicken/robot/openchicken/assets/upper_leg_rigidity_plate.stl",
+    "destination": "assets/upper_leg_rigidity_plate.stl",
+    "size": 180084,
+    "sha256": "41a4f826b5badfb75a1c0a6d26527c49761de88597d67c25ad731df2cdab7995"
+  },
+  {
+    "source_path": "/home/cyz/openchicken/openchicken_rl/src/mjlab_openchicken/robot/openchicken/assets/seeed_bearing__configuration_default.stl",
+    "destination": "assets/seeed_bearing__configuration_default.stl",
+    "size": 1048584,
+    "sha256": "4d0d4c174a167e5f783b52b212a14a5bbd8a3180988c744c299c330a6b3de448"
+  },
+  {
+    "source_path": "/home/cyz/openchicken/openchicken_rl/src/mjlab_openchicken/robot/openchicken/assets/np_f970.stl",
+    "destination": "assets/np_f970.stl",
+    "size": 1048584,
+    "sha256": "979ca81251d4ec5862b6c987b46095aa07d0534ca1ec15f3cf438bbf7189deda"
+  },
+  {
+    "source_path": "/home/cyz/openchicken/openchicken_rl/src/mjlab_openchicken/robot/openchicken/assets/ankle_left.stl",
+    "destination": "assets/ankle_left.stl",
+    "size": 248984,
+    "sha256": "98f14ba6e6cd138740aa822a615aaa0db34527d499c40b2379aacd13427a1379"
+  },
+  {
+    "source_path": "/home/cyz/openchicken/openchicken_rl/src/mjlab_openchicken/robot/openchicken/assets/neck.stl",
+    "destination": "assets/neck.stl",
+    "size": 73484,
+    "sha256": "ee5d4cbc51f64c43cd9c15f82709be93b5bd3f080013726d1d39c329c85050b9"
+  },
+  {
+    "source_path": "/home/cyz/openchicken/openchicken_rl/src/mjlab_openchicken/robot/openchicken/assets/sole_left.stl",
+    "destination": "assets/sole_left.stl",
+    "size": 789484,
+    "sha256": "db35f3b231c075fe1f9cb5449e7a698fb8ea97362daf8432be3e9700c2067574"
+  },
+  {
+    "source_path": "/home/cyz/openchicken/openchicken_rl/src/mjlab_openchicken/robot/openchicken/assets/leg.stl",
+    "destination": "assets/leg.stl",
+    "size": 738884,
+    "sha256": "b57d55ec2504dfb90b07bfc781dbf9b4bb6560becaf1dddbadd6a3914fdc423f"
+  },
+  {
+    "source_path": "/home/cyz/openchicken/openchicken_rl/src/mjlab_openchicken/robot/openchicken/assets/neck_pitch.stl",
+    "destination": "assets/neck_pitch.stl",
+    "size": 356084,
+    "sha256": "b9aed695e03da3819d244ecc66f1ad2d3c5c435f759403bb9e0f3b9ca2876453"
+  },
+  {
+    "source_path": "/home/cyz/openchicken/openchicken_rl/src/mjlab_openchicken/robot/openchicken/assets/left_shell.stl",
+    "destination": "assets/left_shell.stl",
+    "size": 1048584,
+    "sha256": "efc16f55a4c32d21d74bf834faba27346788f154e29b40850cbcc69fda2f2396"
+  },
+  {
+    "source_path": "/home/cyz/openchicken/openchicken_rl/src/mjlab_openchicken/robot/openchicken/assets/hip_l.stl",
+    "destination": "assets/hip_l.stl",
+    "size": 1048584,
+    "sha256": "02bc777ce76a31b3d5c415188f8268b989f4eca57bc440a2900825ac459dec38"
+  },
+  {
+    "source_path": "/home/cyz/openchicken/openchicken_rl/src/mjlab_openchicken/robot/openchicken/assets/bearing_roll.stl",
+    "destination": "assets/bearing_roll.stl",
+    "size": 121084,
+    "sha256": "2b30cbdb110c5cca7092a9b2658c9e899e294bf2df71635828858e1d1a20abfe"
+  },
+  {
+    "source_path": "/home/cyz/openchicken/openchicken_rl/src/mjlab_openchicken/robot/openchicken/assets/upper_leg_right.stl",
+    "destination": "assets/upper_leg_right.stl",
+    "size": 612584,
+    "sha256": "d6ed49dc77a539c65b9db1251f16b1e037f5ccf4334607e487dd624f9e12f59e"
+  },
+  {
+    "source_path": "/home/cyz/openchicken/openchicken_rl/src/mjlab_openchicken/robot/openchicken/assets/right_shell.stl",
+    "destination": "assets/right_shell.stl",
+    "size": 1048584,
+    "sha256": "484779f2bbe856f212d96a152550bb6834fd3c69603da315b6f70d1a3766d120"
+  },
+  {
+    "source_path": "/home/cyz/openchicken/openchicken_rl/src/mjlab_openchicken/robot/openchicken/assets/seeed_bearing__configuration__22x16x4.stl",
+    "destination": "assets/seeed_bearing__configuration__22x16x4.stl",
+    "size": 1048584,
+    "sha256": "154412afeab1875acfc8bbd437f193f02c86cdd6a556395db10bb7126c545c6e"
+  },
+  {
+    "source_path": "/home/cyz/openchicken/openchicken_rl/src/mjlab_openchicken/robot/openchicken/assets/banana_pcb_locker.stl",
+    "destination": "assets/banana_pcb_locker.stl",
+    "size": 69484,
+    "sha256": "a176364f824248b5156b37f2fd5c6b8bdfb24cd08be7ed6b3faa10b4db14a9cb"
+  },
+  {
+    "source_path": "/home/cyz/openchicken/openchicken_rl/src/mjlab_openchicken/robot/openchicken/assets/ankle_right.stl",
+    "destination": "assets/ankle_right.stl",
+    "size": 248884,
+    "sha256": "836032fdeaa4b1f47f75cb24fa4ad9ebdb09acec158a0d787b3890c6dc4d4c6e"
+  },
+  {
+    "source_path": "/home/cyz/openchicken/openchicken_rl/src/mjlab_openchicken/robot/openchicken/assets/visual/openchicken_upper_shell.stl",
+    "destination": "assets/visual/openchicken_upper_shell.stl",
+    "size": 2140684,
+    "sha256": "566ded0b745f50658be66fb45240f792bbc75ee7be8b07b2a89681566448fc15"
+  },
+  {
+    "source_path": "/home/cyz/openchicken/openchicken_rl/src/mjlab_openchicken/robot/openchicken/assets/visual/openchicken_upper_beak.stl",
+    "destination": "assets/visual/openchicken_upper_beak.stl",
+    "size": 205484,
+    "sha256": "e0feb2db6332b1f2978ef167a0d7ad0e68c88f1cc7f6b8745d7ebf7f0832a0cf"
+  },
+  {
+    "source_path": "/home/cyz/openchicken/openchicken_rl/src/mjlab_openchicken/robot/openchicken/assets/visual/openchicken_eye_frame.stl",
+    "destination": "assets/visual/openchicken_eye_frame.stl",
+    "size": 185784,
+    "sha256": "f0f4b8e38065054d7ed7dd1121e574cc0209275a6528d32fdafde601aa6fadbe"
+  },
+  {
+    "source_path": "/home/cyz/openchicken/openchicken_rl/src/mjlab_openchicken/robot/openchicken/assets/visual/openchicken_head_internals.stl",
+    "destination": "assets/visual/openchicken_head_internals.stl",
+    "size": 74184,
+    "sha256": "5e88980fce82e133ac510f2b06c05e9ce6c298b6c803b834433c89ab3f21b045"
+  },
+  {
+    "source_path": "/home/cyz/openchicken/openchicken_rl/LICENSE",
+    "destination": "LICENSE",
+    "size": 11351,
+    "sha256": "2d3fd9ffffa70a4307498ec630b14a6b4731e010f8ddda92686eaf65733c2dfe"
+  },
+  {
+    "source_path": "/home/cyz/openchicken/openchicken_rl/LICENSE-MODELS.md",
+    "destination": "LICENSE-MODELS.md",
+    "size": 1154,
+    "sha256": "7fa19523dbcbcea3475367122d64b6dc62647e46729924df97d08e5b0c2be608"
+  },
+  {
+    "source_path": "/home/cyz/openchicken/openchicken_rl/src/mjlab_openchicken/robot/openchicken/APPEARANCE.md",
+    "destination": "APPEARANCE.md",
+    "size": 1707,
+    "sha256": "ac5c2282262846028ac494bdcf4a225b4bcad7f4216626e2e72e319d61cca245"
+  }
+]

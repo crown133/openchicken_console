@@ -1,7 +1,10 @@
 export const english=location.pathname.startsWith('/en/');
+export const skillLabel=(skill,fallback=skill)=>skill==='beautiful_chicken'?(english?'beautiful chicken':'鸡你太美'):fallback;
 export const locale=english?'en-US':'zh-CN';
 // One URL per language. Shared DOM and event handlers keep both versions in sync.
 const phrases={
+  '未绑定':'Unbound',
+  '无位置反馈':'No position feedback',
   '控制来源':'Control source',
   '蓝牙直连机器人':'Direct Bluetooth',
   '监控端控制':'Console control',
@@ -208,26 +211,147 @@ Object.assign(phrases, {
   '监控主机启动':'Console host started', '机身坐标系':'Body frame', '鸡头坐标系':'Head frame',
   '请先接管控制':'Acquire control first'
 });
+Object.assign(phrases, {
+  "Mouth · 嘴部控制": "Mouth control",
+  "目标值，无位置反馈": "Commanded target · No position feedback",
+  "嘴部目标开度": "Target mouth opening",
+  "开启嘴部控制": "Enable mouth control",
+  "闭嘴并停止": "Close mouth & stop",
+  "切换到监控端控制并接管，选择键盘输入后使用；标定接口与方向在配置页调整。": "Switch to Console control, acquire control and select Keyboard input. Adjust the interface and direction in Commissioning.",
+  "等待 robotd 嘴部状态": "Waiting for mouth status from robotd",
+  "关机中，嘴部输出已屏蔽": "Shutting down · Mouth output inhibited",
+  "输出未知": "Output unknown",
+  "输出开启": "Output enabled",
+  "输出关闭": "Output disabled",
+  "开度": "Opening",
+  "目标 ": "Target ",
+  "范围须为 1000–2000µs 内的整数，最小值小于最大值": "Use whole numbers within 1000–2000 µs, with minimum below maximum.",
+  "Mouth · PWM 标定": "Mouth · PWM calibration",
+  "目标脉宽": "Target pulse width",
+  "开启输出": "Enable output",
+  "停止输出": "Stop output",
+  "输出未开启 · 角度未标定": "Output disabled · Angle uncalibrated",
+  "嘴部反向（脉宽递减）": "Reverse mouth direction (decreasing pulse width)",
+  "应用嘴部方向": "Apply mouth direction",
+  "本机标定范围": "Local calibration limits",
+  "50Hz；J15 已标定为 1050–1400µs，J16 默认 1400–1600µs。接近机械端点时小步调整，勿顶住限位。数值为命令，不是实测角度。": "50 Hz. J15 is calibrated to 1050–1400 µs; J16 defaults to 1400–1600 µs. Use small steps near mechanical limits; do not push against the stops. Values are commands, not measured angles.",
+  "最小 µs": "Min µs",
+  "最大 µs": "Max µs",
+  "保存本机范围": "Save local limits",
+  "J15 / J16 分别保存；仅在停止输出时修改。切换接口后需重新开启。": "Limits are saved separately for J15 and J16. Stop output before editing. Enable output again after switching interfaces.",
+  "请先停止输出": "Stop output first",
+  "范围已保存到本机浏览器": "Limits saved in this browser",
+  "本地范围无效，使用默认范围": "Invalid local limits; using defaults",
+  "嘴部配置等待 PWM 服务": "Waiting for PWM service configuration",
+  "状态过期 / 未连接，输出状态未知": "Stale or disconnected · Output state unknown",
+  "PWM 标定服务未安装或未连接": "PWM calibration service unavailable or disconnected",
+  "无实测角度": "No measured angle",
+  "嘴部方向已保存到机器人与本机配置文件；松开扳机后再按下生效": "Mouth direction saved to the robot and local configuration. Release and press the trigger again to apply.",
+  "输出已开启；失联超过 0.6 秒自动关闭": "Output enabled; it turns off automatically after 0.6 s without updates.",
+  "停止回读未确认，板端租约将自动到期：": "Stop readback unconfirmed; the robot lease will expire automatically: ",
+  "嘴部 ·": "Mouth ·",
+  "松开 ": "Released ",
+  "按到底 ": "Fully pressed ",
+  "接口": "Interface",
+  "Mouth PWM，无位置反馈": "Mouth PWM, no position feedback",
+  "录制回放": "Recording playback",
+  "等待关节数据": "Waiting for joint data",
+  "请先开始对话": "Start a conversation first",
+  "语音对话已在进行": "A voice conversation is already running",
+  "所选机器人没有配置语音下行（audio_endpoint）": "Audio output is not configured for this robot (audio_endpoint).",
+  "Qwen 配置不完整：": "Incomplete Qwen configuration: ",
+  "未知音色：": "Unknown voice: ",
+  "语音对话尚未连接": "Voice conversation is not connected",
+  "已关闭语音控制": "Voice control disabled",
+  "人工操作接管": "Manual control took over",
+  "模型停止": "Model stopped",
+  "机器人 agent 没有手柄配置": "The robot agent has no controller configuration",
+  "开心": "Happy",
+  "打招呼": "Greeting",
+  "歪头": "Head tilt",
+  "看向 ": "Look ",
+  "转身 ": "Turn "
+});
+Object.assign(phrases, {
+  "请先在本页面接管控制，再允许语音控制": "Acquire control on this page before allowing voice control.",
+  "语音对话开始": "Voice conversation started",
+  "语音对话已结束": "Voice conversation ended",
+  "语音对话出错：": "Voice conversation error: ",
+  "语音对话已暂停": "Voice conversation paused",
+  "语音对话继续": "Voice conversation resumed",
+  "语音对话已停止": "Voice conversation stopped",
+  "语音对话：": "Voice conversation: ",
+  "开口说话": "Spoken replies enabled",
+  "只会鸡叫": "Rooster calls only",
+  "语音控制已允许": "Voice control allowed",
+  "语音控制已关闭": "Voice control disabled",
+  "对话结束": "Conversation ended",
+  "对话暂停": "Conversation paused",
+  "对话停止": "Conversation stopped",
+  "麦克风恢复": "Microphone recovered",
+  "听到你在说话": "Speech detected",
+  "需要百炼工作空间 ID（config/qwen.private.json 的 workspace_id）": "A Model Studio workspace ID is required (workspace_id in config/qwen.private.json).",
+  " 权限过宽，请执行 chmod 600 ": " permissions are too broad; run chmod 600 ",
+  " 只能包含 api_key、workspace_id、region": " may only contain api_key, workspace_id and region",
+  "缺少 api_key：写入 ": "Missing api_key: add it to ",
+  " 或设置 DASHSCOPE_API_KEY": " or set DASHSCOPE_API_KEY",
+  "此会话没有可用工具": "No tools available for this session",
+  "执行失败：": "Execution failed: ",
+  "拒绝：参数不是 JSON 对象": "Rejected: parameters must be a JSON object",
+  "拒绝：没有打开“允许语音控制”，现在只能发声": "Rejected: voice control is off; only sounds are allowed",
+  "已鸡鸣一声": "Played one rooster call",
+  "拒绝：kind 只能是 crow 或 wheee": "Rejected: kind must be crow or wheee",
+  "拒绝：没有这个工具": "Rejected: unknown tool",
+  "拒绝：机器人不接受这条指令：": "Rejected by robot: ",
+  "拒绝：参数错误 ": "Rejected: invalid parameters ",
+  "已停止": "Stopped",
+  "已开始：": "Started: ",
+  "未知的预设动作": "Unknown preset action",
+  "未知方向 ": "Unknown direction ",
+  "方向只能是 left 或 right": "Direction must be left or right",
+  "steps 必须是非空数组": "steps must be a non-empty array",
+  "机器人坐着": "Robot is seated",
+  "机器人已站起并使能，可以走动": "Robot is standing and enabled; walking is available",
+  "本页面持有控制权": "This page has control",
+  "没有人接管控制，什么都做不了": "Control has not been acquired; actions are unavailable",
+  "允许你做动作": "Actions allowed",
+  "只允许发声": "Sounds only",
+  "预设动作": "Preset action",
+  "正在执行": "Running",
+  "电压": "Voltage"
+});
 const entries=Object.entries(phrases).sort((a,b)=>b[0].length-a[0].length);
 export function tr(text) {
   if (!english || typeof text!=='string' || !/[\u3400-\u9fff]/u.test(text)) return text;
   if (phrases[text]) return phrases[text];
+  text=text.replace(/点头 (\d+) 次/g,'Nod $1 times').replace(/摇头 (\d+) 次/g,'Shake head $1 times')
+    .replace(/向 (\w+) 走 ([\d.]+) 秒/g,'Walk $1 for $2 s').replace(/跳舞 ([\d.]+) 秒/g,'Dance for $1 s')
+    .replace(/编排 (\d+) 步/g,'Sequence of $1 steps')
+    .replace(/麦克风 ([\d.]+) 秒没有数据：蓝牙耳机的通话链路可能卡住了，重新连接耳机并切到 HFP/g,'No microphone data for $1 s. Reconnect the Bluetooth headset and select HFP.')
+    .replace(/(\d+) 字节语音未送达机器人/g,'$1 audio bytes were not delivered to the robot')
+    .replace(/电音 ([\d.]+) 秒/g,'Electronic sound for $1 s').replace(/，约 ([\d.]+) 秒/g,', about $1 s')
+    .replace(/拒绝：总时长 ([\d.]+) 秒，超过 ([\d.]+) 秒，请拆短/g,'Rejected: duration $1 s exceeds $2 s; shorten the sequence')
+    .replace(/机器人策略未使能（([^）]+)），不能走动和做预设动作，需要人先初始化再使能/g,'Robot policy disabled ($1). Initialize and enable it before walking or preset actions.');
   for (const [zh,en] of entries) text=text.split(zh).join(en);
   return text;
 }
 export function localize(root) {
+  document.querySelector('.brand')?.setAttribute('href',english?'/en/':'/cn/');
   if (!english || !root) return;
   document.documentElement.lang='en';
-  document.querySelector('.brand')?.setAttribute('href','/en/');
   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
   while(walker.nextNode()) {
     const node=walker.currentNode;
-    if (node.parentElement?.closest('script,style')) continue;
+    if (node.parentElement?.closest('script,style,[translate="no"]')) continue;
     const text=tr(node.nodeValue);if(text!==node.nodeValue)node.nodeValue=text;
   }
-  for (const node of root.querySelectorAll('[aria-label],[title]'))
-    for (const attr of ['aria-label','title']) if(node.hasAttribute(attr)) {
+  const attributes=['aria-label','aria-description','title','placeholder','alt'];
+  const nodes=[...(root.nodeType===Node.ELEMENT_NODE?[root]:[]),...root.querySelectorAll(attributes.map(attr=>`[${attr}]`).join(','))];
+  for (const node of nodes) {
+    if(node.closest('[translate="no"]'))continue;
+    for (const attr of attributes) if(node.hasAttribute(attr)) {
       const value=node.getAttribute(attr), translated=tr(value);
       if(value!==translated)node.setAttribute(attr,translated);
     }
+  }
 }

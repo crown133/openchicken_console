@@ -1,4 +1,4 @@
-import { english } from './i18n.js?v=20261101-commissioning';
+import { english } from './i18n.js?v=20261127-i18n';
 const t=(zh,en)=>english?en:zh;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const inventoryItems=[

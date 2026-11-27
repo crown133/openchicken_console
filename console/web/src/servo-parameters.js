@@ -1,4 +1,4 @@
-import { english } from './i18n.js?v=20261104-lt-pwm';
+import { english } from './i18n.js?v=20261127-i18n';
 const t=(zh,en)=>english?en:zh;
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fields=[['p','position_p_gain','P'],['i','position_i_gain','I'],['d','position_d_gain','D'],['pwm_slope','pwm_slope','PWM slope'],['pwm_limit','pwm_limit','PWM limit'],['homing_offset','homing_offset','Homing offset (count)'],['drive_mode','drive_mode','Drive mode']];

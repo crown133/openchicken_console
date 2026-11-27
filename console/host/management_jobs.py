@@ -85,26 +85,26 @@ class ManagementJobs:
                     target=self.checks.target(row), settings=settings(row))
 
     def unresolved(self, identity, operation):
-        group = 'configd' if operation.startswith('configd_') else 'program' if operation.startswith('program_') else 'pad' if operation in ('pad_status','pad_pair','pad_forget') else 'policy'
+        group = 'servo' if operation.startswith('joint_') else 'runtime' if operation.startswith('runtime_') else 'configd' if operation.startswith('configd_') else 'program' if operation.startswith('program_') else 'pad' if operation in ('pad_status','pad_pair','pad_forget') else 'policy'
         target = self.context(identity)['target']
         for path in (self.root/'jobs').glob('*.json'):
             job = json.loads(path.read_text())
-            other = 'configd' if job['operation'].startswith('configd_') else 'program' if job['operation'].startswith('program_') else 'pad' if job['operation'] in ('pad_status','pad_pair','pad_forget') else 'policy'
+            other = 'servo' if job['operation'].startswith('joint_') else 'runtime' if job['operation'].startswith('runtime_') else 'configd' if job['operation'].startswith('configd_') else 'program' if job['operation'].startswith('program_') else 'pad' if job['operation'] in ('pad_status','pad_pair','pad_forget') else 'policy'
             if job['profile_id'] == identity and job.get('target') == target and other == group and job.get('mutation_started') and job['status'] == 'unknown' and not job.get('resolved_by'):
                 return True
         return False
 
     def resolve(self, job):
-        if job['operation'] not in ('program_status', 'refresh', 'pad_status', 'configd_inspect'): return
-        group = 'configd' if job['operation'].startswith('configd_') else 'program' if job['operation'].startswith('program_') else 'pad' if job['operation'] in ('pad_status','pad_pair','pad_forget') else 'policy'
+        if job['operation'] not in ('program_status', 'refresh', 'pad_status', 'configd_inspect', 'joint_readback'): return
+        group = 'servo' if job['operation'].startswith('joint_') else 'runtime' if job['operation'].startswith('runtime_') else 'configd' if job['operation'].startswith('configd_') else 'program' if job['operation'].startswith('program_') else 'pad' if job['operation'] in ('pad_status','pad_pair','pad_forget') else 'policy'
         for path in (self.root/'jobs').glob('*.json'):
             old = json.loads(path.read_text())
-            other = 'configd' if old['operation'].startswith('configd_') else 'program' if old['operation'].startswith('program_') else 'pad' if old['operation'] in ('pad_status','pad_pair','pad_forget') else 'policy'
+            other = 'servo' if old['operation'].startswith('joint_') else 'runtime' if old['operation'].startswith('runtime_') else 'configd' if old['operation'].startswith('configd_') else 'program' if old['operation'].startswith('program_') else 'pad' if old['operation'] in ('pad_status','pad_pair','pad_forget') else 'policy'
             if old['profile_id'] == job['profile_id'] and old.get('target') == job['target'] and other == group and old['status'] == 'unknown' and not old.get('resolved_by'):
                 old['resolved_by'] = job['id']; self.save(old)
 
     def preview(self, identity, operation, detail):
-        if operation not in ('program_status', 'refresh', 'pad_status', 'configd_inspect', 'joint_readback') and self.unresolved(identity, operation):
+        if operation not in ('program_status', 'refresh', 'pad_status', 'configd_inspect', 'joint_readback', 'runtime_prepare', 'runtime_restore') and self.unresolved(identity, operation):
             raise ValueError('A previous change has an unknown result; query actual state first')
         context = self.context(identity)
         token = uuid.uuid4().hex
@@ -127,7 +127,7 @@ class ManagementJobs:
         if not isinstance(password, str) or not password or len(password)>1024 or any(c in password for c in '\r\n\x00'):
             raise ValueError('Enter the SSH password for this task; it is not stored')
         preview = self.consume(identity, token)
-        if preview['operation'] not in ('program_status', 'refresh', 'pad_status', 'configd_inspect', 'joint_readback') and self.unresolved(identity, preview['operation']):
+        if preview['operation'] not in ('program_status', 'refresh', 'pad_status', 'configd_inspect', 'joint_readback', 'runtime_prepare', 'runtime_restore') and self.unresolved(identity, preview['operation']):
             raise ValueError('Query actual state before another change')
         job = dict(id=uuid.uuid4().hex, **preview['context'], operation=preview['operation'], detail=preview['detail'],
                    status='queued', created_at=stamp(), log=[], config_result='not_attempted',
@@ -220,7 +220,7 @@ class ManagementJobs:
                 server.close(); await server.wait_closed()
 
     async def execute(self, job, trust, password, execute):
-        namespace = 'servo_audit' if job['operation']=='joint_readback' else 'program_deployment' if job['operation'].startswith('program_') else 'policy_management'
+        namespace = 'runtime_maintenance' if job['operation'].startswith('runtime_') else 'servo_audit' if job['operation'] in ('joint_readback','joint_apply') else 'program_deployment' if job['operation'].startswith('program_') else 'policy_management'
         try:
             job.update(status='running', started_at=stamp()); self.save(job)
             async with self.session(job, trust, password) as session:
@@ -261,7 +261,7 @@ class Session:
 
     async def ssh(self, args, json_output=False, timeout=60, sha256_fields=()):
         target = self.job['target']
-        argv = ['/usr/bin/ssh', *self.options(), '-T', '-a', '-x', '-p', str(target['port']), '-l', self.job['settings']['admin_user'] if self.job['operation'] in ('configd_apply','joint_readback') else target['user'],
+        argv = ['/usr/bin/ssh', *self.options(), '-T', '-a', '-x', '-p', str(target['port']), '-l', self.job['settings']['admin_user'] if self.job['operation'] in ('configd_apply','joint_readback','joint_apply','runtime_prepare','runtime_restore') else target['user'],
                 target['address'], shlex.join(map(str, args))]
         options={'sha256_fields':sha256_fields} if sha256_fields else {}
         code, stdout, stderr = await self.jobs.process(argv, timeout, self.job, self.password, self.env, **options)

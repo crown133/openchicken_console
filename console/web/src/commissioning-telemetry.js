@@ -1,4 +1,4 @@
-import { english } from './i18n.js?v=20261101-commissioning';
+import { english } from './i18n.js?v=20261127-i18n';
 const t=(zh,en)=>english?en:zh;
 const protocols=[
  ['openchicken-system-t1-v1','系统状态 · 不访问硬件','System only · No hardware access','agent.system_agent'],

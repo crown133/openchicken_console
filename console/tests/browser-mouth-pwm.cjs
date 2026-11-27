@@ -1,10 +1,10 @@
 const {chromium}=require('/home/cyz/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 (async()=>{
- const b=await chromium.launch({headless:true,executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+ const b=(process.env.CDP_URL?await chromium.connectOverCDP(process.env.CDP_URL):await chromium.launch({headless:true,executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']}));
  try{
   const p=await b.newPage({viewport:{width:850,height:700}});const errors=[];p.on('pageerror',e=>errors.push(e.message));
-  await p.route('http://127.0.0.1:19291/**',route=>{const pathname=new URL(route.request().url()).pathname;if(pathname==='/mouth-pwm.js')return route.fulfill({contentType:'text/javascript',body:fs.readFileSync(path.join(__dirname,'../web/src/mouth-pwm.js'),'utf8')});return route.fulfill({contentType:'text/html',body:'<div id="pwm"></div>'});});
+  await p.route('http://127.0.0.1:19291/**',route=>{const pathname=new URL(route.request().url()).pathname;if(pathname==='/i18n.js')return route.fulfill({contentType:'text/javascript',body:fs.readFileSync(path.join(__dirname,'../web/src/i18n.js'),'utf8')});if(pathname==='/mouth-pwm.js')return route.fulfill({contentType:'text/javascript',body:fs.readFileSync(path.join(__dirname,'../web/src/mouth-pwm.js'),'utf8')});return route.fulfill({contentType:'text/html',body:'<div id="pwm"></div>'});});
   await p.goto('http://127.0.0.1:19291/');await p.bringToFront();
   await p.evaluate(async()=>{
    const {MouthPwm}=await import('/mouth-pwm.js');window.calls=[];window.ctx={id:'test-robot',online:true,allowed:true,state:{version:2,available:true,enabled:false,config:{interface:'J15',min_us:1050,max_us:1400,reverse:true}}};

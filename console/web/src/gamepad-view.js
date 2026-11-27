@@ -1,4 +1,4 @@
-import { tr } from './i18n.js?v=20261104-rt-rooster';
+import { tr, skillLabel } from './i18n.js?v=20261127-i18n';
 
 const names=['A','B','X','Y','LB','RB','LT','RT','View','Start','LS','RS','↑','↓','←','→','Xbox'];
 const setText=(element,value)=>{if(element.textContent!==value)element.textContent=value;};
@@ -32,7 +32,7 @@ export class GamepadView {
       </svg><div class="pad-pressed"><span>${tr('按下')}</span><output data-pad-pressed>—</output></div></div>
       <div class="pad-readings"><div class="pad-axes">${axisCard(0,'LS',tr('依当前模式'))}${axisCard(1,'RS',tr('依当前模式'))}</div>
       <div class="pad-triggers">${[0,1].map(i=>`<div><div class="pad-reading-title"><strong>${i?'RT':'LT'}</strong><output data-pad-trigger-value="${i}">—</output></div><div class="pad-trigger-track"><span data-pad-trigger-meter="${i}"></span></div></div>`).join('')}</div>
-      <div class="pad-shortcuts">${[['9','Start','短按初始化 / 策略切换；长按 1.5 秒回位'],['8','Select / View','释放 2–4 秒休息；持续 4 秒关机'],['4,1','LB + B','停止并松力'],['4,0','LB + A','坐下 / 站起'],['4,13','LB + ↓','地面拾取'],['4,14','LB + ←','左脚踢球'],['4,15','LB + →','右脚踢球'],['4,12','LB + ↑','翻滚']].map(([chord,key,label])=>`<div data-pad-chord="${chord}"><kbd>${key}</kbd><span>${tr(label)}</span></div>`).join('')}</div>
+      <div class="pad-shortcuts">${[['9','Start','短按初始化 / 策略切换；长按 1.5 秒回位'],['8','Select / View','释放 2–4 秒休息；持续 4 秒关机'],['4,1','LB + B','停止并松力'],['4,0','LB + A','坐下 / 站起'],['4,13','LB + ↓','地面拾取'],['4,14','LB + ←','左脚踢球'],['4,15','LB + →','右脚踢球'],['4,12','LB + ↑','翻滚'],['4,3','LB + Y','未绑定']].map(([chord,key,label])=>`<div data-pad-chord="${chord}"><kbd>${key}</kbd><span>${tr(label)}</span></div>`).join('')}</div>
       <p class="pad-raw-note">${tr('十字键：← 行走 · ↑ 头部 · → 头部＋行走 · ↓ 机身姿态＋头部')}</p><p class="pad-raw-note">${tr('RT 按住超过 30% 持续鸡叫，松开收尾；LT 保留 Wheee。LT / RT 均按力度控制嘴部，取较大值。')}</p></div></div>`;
     this.buttons=[...element.querySelectorAll('[data-pad-button]')];
     this.sticks=[...element.querySelectorAll('[data-pad-stick]')];
@@ -49,11 +49,11 @@ export class GamepadView {
     this.update(null,0,true);
   }
   bindings(profile) {
-    const actions={'4,0':['lb_a','sit_toggle','坐下 / 站起'],'4,13':['lb_down','ground_pick','地面拾取'],'4,14':['lb_left','kick_left','左脚踢球'],'4,15':['lb_right','kick_right','右脚踢球'],'4,12':['lb_up','roulade','翻滚']};
+    const actions={'4,0':['lb_a','sit_toggle','坐下 / 站起'],'4,13':['lb_down','ground_pick','地面拾取'],'4,14':['lb_left','kick_left','左脚踢球'],'4,15':['lb_right','kick_right','右脚踢球'],'4,12':['lb_up','roulade','翻滚'],'4,3':['lb_y','','未绑定']};
     for(const node of this.chords){
       const entry=actions[node.dataset.padChord];if(!entry)continue;
       const [button,skill,label]=entry,actual=profile?.[button]||skill;
-      setText(node.querySelector('span'),actual===skill?tr(label):actual);
+      setText(node.querySelector('span'),actual===skill?tr(label):skillLabel(actual));
     }
   }
   update(pad,now,visible=true) {

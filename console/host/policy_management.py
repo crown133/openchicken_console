@@ -2,6 +2,7 @@
 import asyncio
 from host.configd_setup import ConfigdSetup, require_configd
 from host.servo_audit import ServoAudit
+from host.runtime_maintenance import RuntimeMaintenance
 import copy
 import hashlib
 import json
@@ -172,7 +173,7 @@ class PolicyManagement:
         if action=='remove_skill': detail['name']=package.name(body.get('name'))
         if action in ('pad_bind','pad_reset_binding'):
             button=body.get('button')
-            if button not in ('lb_a','lb_down','lb_left','lb_right','lb_up'): raise ValueError('Only the five native LB skill chords are configurable')
+            if button not in ('lb_a','lb_down','lb_left','lb_right','lb_up','lb_y'): raise ValueError('Only the six native LB skill chords are configurable')
             row=self.jobs.row(identity); snapshot=row.get('policy_management',{}).get('native_bindings',{})
             context=self.jobs.context(identity)
             if snapshot.get('target')!=context['target'] or snapshot.get('settings')!=context['settings'] or button not in snapshot.get('result',{}):
@@ -245,7 +246,7 @@ class PolicyManagement:
             job.update(mutation_started=True,config_result='unknown');self.jobs.save(job)
             job['native_result']=await self.native(job,session,args)
             after=await self.native(job,session,['bindings','--json']);job['result']=after
-            defaults={'lb_a':'sit_toggle','lb_down':'ground_pick','lb_left':'kick_left','lb_right':'kick_right','lb_up':'roulade'}
+            defaults={'lb_a':'sit_toggle','lb_down':'ground_pick','lb_left':'kick_left','lb_right':'kick_right','lb_up':'roulade','lb_y':''}
             expected=detail['skill'] if action=='pad_bind' else defaults[detail['button']]
             if after.get(detail['button'])!=expected: raise ValueError('Native binding write is not confirmed; query bindings before retrying')
             job['config_result']='confirmed';job['load_result']='not_applicable'
@@ -382,7 +383,7 @@ class PolicyManagement:
 
 def install_management(app,checks):
     jobs=ManagementJobs(checks);policies=PolicyManagement(jobs);program=ProgramDeployment(jobs, app['console'])
-    setup=ConfigdSetup(jobs);joints=ServoAudit(jobs)
+    setup=ConfigdSetup(jobs);joints=ServoAudit(jobs);runtime=RuntimeMaintenance(jobs,app['console'])
     app['management']=jobs;app.on_cleanup.append(jobs.close)
     async def handler(request):
         try:
@@ -424,14 +425,15 @@ def install_management(app,checks):
                     elif action=='preview':
                         operation=body.get('operation','')
                         if not isinstance(operation,str): raise ValueError('Invalid operation')
-                        if operation=='joint_readback': result=joints.preview(identity)
+                        if operation.startswith('runtime_'): result=runtime.preview(identity,operation)
+                        elif operation in ('joint_readback','joint_apply'): result=joints.preview(identity,operation)
                         elif operation.startswith('configd_'): result=setup.preview(identity,operation)
                         elif operation.startswith('program_'): result=await program.preview(identity,operation[8:],body.get('build_id'))
                         else: result=policies.preview(identity,operation,body)
                     elif action=='run':
                         token=body.get('token');preview=jobs.tokens.get(token)
                         if not preview: raise ValueError('Preview again before execution')
-                        execute=joints.execute if preview['operation']=='joint_readback' else setup.execute if preview['operation'].startswith('configd_') else program.execute if preview['operation'].startswith('program_') else policies.execute
+                        execute=runtime.execute if preview['operation'].startswith('runtime_') else joints.execute if preview['operation'] in ('joint_readback','joint_apply') else setup.execute if preview['operation'].startswith('configd_') else program.execute if preview['operation'].startswith('program_') else policies.execute
                         result=jobs.start(identity,token,body.get('password'),execute)
                     elif action=='tests': result=policies.acceptance(identity,body)
                     elif action=='bindings': result=policies.save_bindings(identity,body)

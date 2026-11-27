@@ -1,17 +1,18 @@
-import { MouthPwm } from './mouth-pwm.js?v=20261104-pwm-copy';
-import { VoicePanel } from './voice.js?v=20261110-nohash';
-import { ServoParameters } from './servo-parameters.js?v=20261104-readback';
+import { MouthControl } from './mouth-control.js?v=20261127-i18n';
+import { VoicePanel } from './voice.js?v=20261127-i18n';
+import { MouthPwm } from './mouth-pwm.js?v=20261127-i18n';
+import { ServoParameters } from './servo-parameters.js?v=20261127-i18n';
 import { ManagedBindings } from './managed-bindings.js?v=20261103-management';
-import { RobotManager, commissioning, setWorkspaceMode } from './robot-manager.js?v=20261104-workspace-modes';
-import { GamepadView } from './gamepad-view.js?v=20261104-lt-pwm';
+import { RobotManager, commissioning, setWorkspaceMode } from './robot-manager.js?v=20261127-compact';
+import { GamepadView } from './gamepad-view.js?v=20261127-i18n';
 import { XboxInput } from './gamepad.js?v=20261104-trigger-neutral';
-import { Viewer } from './viewer.js?v=20261104-render-budget';
-import { JointChart } from './chart.js?v=20261030-three-curves';
+import { Viewer } from './viewer.js?v=20261127-soft-amber';
+import { JointChart } from './chart.js?v=20261127-i18n';
 import { rawImu, mountedImu } from './imu_raw.js?v=20261030-head-mount';
 import { angleText } from './angles.js';
 import { jointFeed, modelPose } from './view-pose.js?v=20261030-live-3d';
-import { OrientationPanels } from './orientation-panel.js?v=20261029-fusion-monitor';
-import { tr, localize, locale, english } from './i18n.js?v=20261105-control-source';
+import { OrientationPanels } from './orientation-panel.js?v=20261127-i18n';
+import { tr, localize, locale, english, skillLabel } from './i18n.js?v=20261127-i18n';
 
 const $ = id => document.getElementById(id);
 const esc = text => String(text ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -28,6 +29,7 @@ const orientationPanels=new OrientationPanels(()=>render(true));
 const xbox=new XboxInput();
 const gamepadView=new GamepadView($('gamepad-inspector'));
 const mouthPwm=new MouthPwm($('mouth-pwm'),{context:()=>({id:selected,online:!!live()?.online,state:live()?.mouth_pwm,allowed:commissioning&&connected&&!switchingMode&&!modeSyncBusy&&modeSelection===selected&&!frozen&&!replay&&!!live()?.online&&!!live()?.capabilities.pwm}),send:(id,payload)=>request('pwm',id,payload)});
+const mouthControl=new MouthControl($('mouth-control'),{context:()=>({id:selected,state:live()?.mouth_output,allowed:ready()&&$('input-source').value!=='xbox'&&live()?.mouth_output?.backend==='pwm'&&!!live()?.mouth_output?.available}),send:(id,payload)=>notifyControl('mouth',id,payload)});
 const voicePanel=new VoicePanel($('voice-panel'),{context:()=>({id:selected,voice:latestFrame?.voice}),request:(type,payload)=>request(type,selected,payload),toast});
 let padFrame=null, padSampleAt=0, padCommandBusy=false;
 const inputPauses=new Map();
@@ -86,7 +88,7 @@ function notifyControl(type, robotId=selected, payload={}, sentAt=Date.now()) {
 function live() { return robots.find(r=>r.robot_id===selected); }
 function current() { return replay ? replay.samples[replayIndex]?.state : frozen ? frozenState : live() || latestFrame?.empty_state; }
 function samples() { return replay ? replay.samples : frozen ? frozenSamples : histories.get(selected)||[]; }
-function canReach() { const r=live(); return !switchingMode && modeSelection===selected && !commissioning && connected && !frozen && !replay && r?.online && r.capabilities.motion && r.control_channel!=='connecting' && r.control_channel!=='disconnected' && ['simulation','robot'].includes(r.source); }
+function canReach() { const r=live(); return !switchingMode && modeSelection===selected && !commissioning && connected && !frozen && !replay && r?.online && !r.runtime_maintenance && !manager.runtimeMaintenance?.busy && r.capabilities.motion && r.control_channel!=='connecting' && r.control_channel!=='disconnected' && ['simulation','robot'].includes(r.source); }
 function canControl() { const r=live();return canReach()&&!sourceSwitching&&(r?.source!=='robot'||r.control_source?.mode==='console'); }
 function ready() { return canControl() && held===selected; }
 function clearKeys() { keys.clear(); document.querySelectorAll('[data-key]').forEach(e=>e.classList.remove('active')); }
@@ -102,6 +104,7 @@ async function release(reason,detail='') {
 }
 async function choose(id) {
   if (id===selected || replay || !manager.confirmSelection(id)) return;
+  mouthControl.stop();
   await mouthPwm.stop();
   await release();
   selected=id; frozen=false; frozenState=null; cachedRobot='';
@@ -121,7 +124,8 @@ async function switchMode(mode){
   if(mode==='commissioning'&&held&&!confirm(english?'Stop and relax this window’s robot, then enter Commissioning?':'停止并松力当前窗口控制的机器人，然后进入配置模式？'))return;
   switchingMode=true;startEpoch++;clearKeys();xbox.reset();padFrame=null;
   try{
-    await mouthPwm.stop();
+    mouthControl.stop();
+  await mouthPwm.stop();
     renderControls();
     await request('set_mode',selected,{mode});held=null;modeSelection=selected;
     setWorkspaceMode(mode);manager.applyMode();render(true);
@@ -182,9 +186,11 @@ function robotList() {
   const key=robots.map(r=>`${r.robot_id}:${r.online}:${r.controlled}`).join() + selected + !!replay;
   if (key===cachedRobot) return;
   cachedRobot=key;
-  $('robots').innerHTML=robots.map(r=>`<button class="robot-card ${r.robot_id===selected?'selected':''}" aria-pressed="${r.robot_id===selected}" data-robot="${esc(r.robot_id)}" ${replay?'disabled':''}><span class="badge">${r.profile_id?'DRAFT':r.source==='simulation'?'SIM':r.source==='robot'?'REAL':'快照'}</span><span class="dot ${r.online?'green':''}"></span><small>${r.profile_id?'待配置':r.source==='snapshot'?'历史配置':r.online?'在线':'离线'}</small><strong>${esc(r.robot_id)}</strong><small>${r.joints.length} 关节 · ${r.profile_id?'尚未接入':r.controlled?'已被接管':r.source==='simulation'?'模拟机器人':r.source==='robot'?(r.protocol==='openchicken-runtime-v1'?'运控状态':jointFeed(r)?'关节只读':'系统只读'):'未连接实时数据'}</small></button>`).join('');
-  document.querySelectorAll('[data-robot]').forEach(b=>b.onclick=()=>choose(b.dataset.robot));
+  $('robots').innerHTML=robots.map(r=>`<button class="robot-card ${r.robot_id===selected?'selected':''}" aria-pressed="${r.robot_id===selected}" data-robot="${esc(r.robot_id)}" ${replay?'disabled':''}><span class="badge">${r.profile_id?'DRAFT':r.source==='simulation'?'SIM':r.source==='robot'?'REAL':'快照'}</span><span class="dot ${r.online?'green':''}"></span><small>${r.profile_id?'待配置':r.source==='snapshot'?'历史配置':r.online?'在线':'离线'}</small><strong translate="no">${esc(r.robot_id)}</strong><small>${r.joints.length} 关节 · ${r.profile_id?'尚未接入':r.controlled?'已被接管':r.source==='simulation'?'模拟机器人':r.source==='robot'?(r.protocol==='openchicken-runtime-v1'?'运控状态':jointFeed(r)?'关节只读':'系统只读'):'未连接实时数据'}</small></button>`).join('');
+  document.querySelectorAll('[data-robot]').forEach(b=>b.onclick=()=>{void choose(b.dataset.robot);$('robot-picker').open=false;});
 }
+document.addEventListener('click',event=>{if(!event.target.closest('#robot-picker'))$('robot-picker').open=false;});
+$('robot-picker').addEventListener('keydown',event=>{if(event.key==='Escape'){$('robot-picker').open=false;$('robot-picker').querySelector('summary').focus();}});
 function metric(label,value,note,text=false) { return `<div class="metric"><label>${label}</label><strong class="${text?'text':''}">${esc(value)}</strong><small>${esc(note)}</small></div>`; }
 function color(joint,state) {
   if (state.source==='snapshot' || state.online===false || !joint.valid) return 'var(--unknown)';
@@ -194,7 +200,7 @@ function createSchematic(state) {
   // Head-chain anchors use URDF default-pose FK heights: 0.15244 / 0.19943 / 0.21812 / 0.23262 m.
   // Illustration mapping: trunk (220,230), 900 px/m. This is a schematic, not a calibration.
   // Head callouts are offset around the beak for readability; head pitch is on the centerline.
-  const positions={33:[180,129,125,true],32:[260,142,145,false],31:[220,177,180,true],30:[243,201,205,false],
+  const positions={33:[180,129,125,true],32:[260,142,100,false],31:[220,177,180,true],30:[243,201,205,false],
     10:[200,270,265,true],11:[180,289,300,true],12:[184,310,335,true],13:[186,337,370,true],14:[187,404,417,true],
     20:[240,270,265,false],21:[260,289,300,false],22:[256,310,335,false],23:[254,337,370,false],24:[253,404,417,false]};
   $('schematic').innerHTML=`<image href="/src/assets/openchicken-front-v2.png?v=8acd420b" x="67" y="0" width="306" height="459" aria-hidden="true"/><text x="18" y="473" class="side-label">机器人右侧 / R</text><text x="326" y="473" class="side-label">机器人左侧 / L</text>`;
@@ -211,7 +217,7 @@ function createSchematic(state) {
   }
   const mouth=document.createElementNS('http://www.w3.org/2000/svg','g');
   mouth.setAttribute('role','img');mouth.setAttribute('aria-label','Mouth PWM，无位置反馈');
-  mouth.innerHTML='<path class="node-leader" d="M220 155H300L322 100"/><circle cx="220" cy="155" r="5" fill="var(--unknown)"/><text x="326" y="95" class="node-name">mouth · PWM</text><text x="326" y="111" class="node-value">无位置反馈</text>';
+  mouth.innerHTML='<path class="node-leader" d="M220 155H300L322 145"/><circle cx="220" cy="155" r="5" fill="var(--unknown)"/><text x="326" y="142" class="node-name">mouth · PWM</text><text x="326" y="157" class="node-value">无位置反馈</text>';
   $('schematic').append(mouth);
 }
 function renderManagedBindings() {
@@ -224,12 +230,13 @@ function renderManagedBindings() {
   for(const skill of skills){
     const entry=entries[skill];
     const button=document.createElement('button');button.dataset.skill=skill;button.dataset.managedSkill='true';button.disabled=true;
-    button.textContent=(entry?.bindings.keyboard[0]?.code.replace('Digit','')||'')+' '+(entry?.label?.[english?'en':'zh']||skill);
+    button.textContent=(entry?.bindings.keyboard[0]?.code.replace('Digit','')||'')+' '+skillLabel(skill,entry?.label?.[english?'en':'zh']||skill);
     button.onclick=()=>action(skill);if(new URLSearchParams(location.search).get('skill')===skill)button.title=english?'Selected for acceptance; press to run after enabling':'待验收动作；使能后点击执行';$('skills').append(button);
   }
 }
 function renderControls() {
   mouthPwm.render();
+  mouthControl.render();
   voicePanel.render();
   renderManagedBindings();
   const r=live();
@@ -265,7 +272,7 @@ function renderControls() {
   $('control-mode').textContent=displayed?.profile_id?'待配置':displayed?.protocol==='openchicken-runtime-v1'?'运控':displayed?.source==='robot'?(jointFeed(displayed)?'关节只读':'系统只读'):'模拟';
   $('machine-source').textContent=displayed?.source==='simulation'?'SIM':displayed?.source==='robot'?'REAL':displayed?.source==='snapshot'?'快照':'—';
   $('machine-state').textContent=displayed?.source==='snapshot'?'未知':displayed?.online===false?'离线':displayed?.source==='robot' && displayed.protocol!=='openchicken-runtime-v1'?'运控未接入':['Limp','Homing','Ready'].includes(displayed?.bringup)?displayed.bringup:'未知';
-  $('action-state').textContent=displayed?.action?`${SKILLS.find(s=>s[0]===displayed.action.skill)?.[1]||displayed.action.skill} · ${displayed.action.status==='running'?'执行中':displayed.action.status==='cancelled'?'已取消':'已完成'}`:'动作由所选设备的能力列表提供';
+  $('action-state').textContent=displayed?.action?`${SKILLS.find(s=>s[0]===displayed.action.skill)?.[1]||skillLabel(displayed.action.skill)} · ${displayed.action.status==='running'?'执行中':displayed.action.status==='cancelled'?'已取消':'已完成'}`:'动作由所选设备的能力列表提供';
   $('freeze').textContent=frozen?'返回实时':'定格画面';$('freeze').disabled=!!replay;
   $('record').disabled=!!replay || !connected || (r?.source==='snapshot' && !latestFrame?.recording.active);
   localize(document.querySelector('.control-panel'));localize(document.querySelector('.toolbar'));localize(document.querySelector('.review-tools'));localize(document.querySelector('header'));
@@ -285,7 +292,7 @@ function render(force=false) {
   robotList();
   const state=current(); if (!state) return;
   const historic=state.source==='snapshot', stale=state.online===false && !replay && !frozen;
-  $('robot-title').textContent=state.empty?'尚无机器人':state.robot_id;
+  $('robot-title').textContent=state.empty?tr('尚无机器人'):state.robot_id;
   $('robot-subtitle').textContent=state.empty?'点击新机建档，添加第一台机器人':`OPENCHICKEN ALPHA / ${state.joints.length} 个关节 / ${state.profile_id?'待配置':historic?'历史审计':replay?'录制回放':state.source==='robot'?(state.protocol==='openchicken-runtime-v1'?'运控状态':jointFeed(state)?'关节只读':'系统只读'):'本地模拟机器人'}`;
   $('mode-banner').textContent=state.empty?'尚无机器人连接 · 三维仅为模型参考，所有测量值未知':state.profile_id?'新机档案 · 尚未配置连接；无真实采样数据':commissioning?(english?'Commissioning · Read-only telemetry · Switch to Monitor for motion':'配置模式 · 只读反馈 · 动作测试请切换运行监控'):replay?'历史回放中 · 控制已释放':frozen?'画面已定格 · 控制已释放；后台继续接收数据':historic?`历史配置快照 · ${state.captured_at||'采集时间未记录'} · 灰色数值为历史寄存器换算；三维仅显示参考站姿`:stale?'机器人反馈中断 · 操控已禁用':state.protocol==='openchicken-runtime-v1'?`运控状态 · ${state.policy||'—'} · ${fmt(state.control_loop?.hz)} Hz`:state.source==='robot'?`${jointFeed(state)?'真实关节只读':'真实系统只读'} · ${state.collection_valid?'系统采集有效':'部分系统指标未知'} · 运控未接入`:'模拟数据 · 支持键盘控制及录制；真实机器人尚未接入。';
   const pose=modelPose(state);
@@ -328,7 +335,7 @@ function render(force=false) {
   renderControls();
   if (latestFrame) {
     const rec=latestFrame.recording;
-    $('record').textContent=rec.active?'■ 结束录制':'● 开始录制';
+    $('record').textContent=tr(rec.active?'■ 结束录制':'● 开始录制');
     $('record-status').textContent=rec.active?`${rec.robot_id} · ${(rec.bytes/1024).toFixed(0)} KiB`:rec.error||'尚未录制';
     const events=replay?replay.events.filter(e=>e.time<=replay.samples[replayIndex].time):frozen?frozenEvents:latestFrame.events;
     const eventKey=JSON.stringify(events);
@@ -567,10 +574,10 @@ $('history').onclick=async()=>{
 $('close-history').onclick=()=>$('history-dialog').close();
 $('import').onchange=async e=>{try{const file=e.target.files[0];if(!file)return;if(file.size>64*1024*1024)throw new Error('文件超过 64 MiB');await loadReplay(await file.text());}catch(err){toast(err.message);}e.target.value='';};
 $('exit-replay').onclick=()=>{replay=null;playing=false;cachedRobot='';$('replay-bar').hidden=true;render(true);};
-$('seek').oninput=e=>{replayIndex=Number(e.target.value);playing=false;$('play').textContent='播放';render(true);};
+$('seek').oninput=e=>{replayIndex=Number(e.target.value);playing=false;$('play').textContent=tr('播放');render(true);};
 $('play').onclick=()=>{if(replayIndex===replay.samples.length-1)replayIndex=0;playing=!playing;playStart=performance.now();sampleStart=replay.samples[replayIndex].time;$('play').textContent=tr(playing?'暂停回放':'播放');};
 let playStart=0,sampleStart=0;
-setInterval(()=>{if(!playing||!replay)return;const time=sampleStart+(performance.now()-playStart)/1000;while(replayIndex<replay.samples.length-1 && replay.samples[replayIndex+1].time<=time)replayIndex++;if(replayIndex===replay.samples.length-1){playing=false;$('play').textContent='播放';}render();},50);
+setInterval(()=>{if(!playing||!replay)return;const time=sampleStart+(performance.now()-playStart)/1000;while(replayIndex<replay.samples.length-1 && replay.samples[replayIndex+1].time<=time)replayIndex++;if(replayIndex===replay.samples.length-1){playing=false;$('play').textContent=tr('播放');}render();},50);
 $('csv').onclick=()=>{
   const lines=['time,robot_id,joint_id,requested_rad,submitted_rad,position_rad,error_rad'];
   for(const s of samples()){
@@ -595,10 +602,20 @@ $('theme-toggle').onclick=()=>{
   renderTheme();
 };
 $('theme-toggle').onkeydown=e=>{if(e.key===' ' || e.key==='Enter')e.stopPropagation();};
+$('language-toggle').textContent=english?'中文':'EN';
+$('language-toggle').lang=english?'zh-CN':'en';
+$('language-toggle').setAttribute('aria-label',english?'切换到中文':'Switch to English');
+$('language-toggle').onclick=()=>{
+  const url=new URL(location.href);
+  url.pathname=english?'/cn/':'/en/';
+  location.assign(url.href);
+};
+$('language-toggle').onkeydown=e=>{if(e.key===' ' || e.key==='Enter')e.stopPropagation();};
 renderTheme();
 setInterval(()=>$('clock').textContent=new Date().toLocaleTimeString(locale,{hour12:false}),1000);
 try {viewer=new Viewer($('viewer')); viewer.load().then(()=>{$('viewer').dataset.loaded='true';render(true);}).catch(e=>{ $('model-error').hidden=false;$('model-error').textContent=tr(e.message); });}
 catch(e){$('model-error').hidden=false;$('model-error').textContent=tr(`三维视图不可用：${e.message}`);}
+$('control-details').querySelector('summary').textContent=english?'Controller diagram, shortcuts & mouth controls':'手柄示意、按键说明与嘴部详细控制';
 localize(document.documentElement);
 chart=new JointChart($('chart'));
 const manager=new RobotManager({select:choose,current:()=>selected,notify:toast,release,telemetryState:live,switchMode});

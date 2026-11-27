@@ -94,6 +94,11 @@ def command(kind, payload):
         return 'robot.move', {k: velocity.get(k, 0.) for k in ('vx', 'vy', 'vyaw')}
     if kind == 'action':
         return 'robot.do', {'skill': payload['skill']}
+    if kind == 'mouth':
+        value = payload.get('open')
+        if type(value) not in (int, float) or not math.isfinite(value) or not 0 <= value <= 1:
+            raise ValueError('Mouth opening must be within 0..1')
+        return 'robot.mouth', {'open': value}
     if kind == 'head':
         return 'robot.head', payload
     raise ValueError('unsupported runtime command')

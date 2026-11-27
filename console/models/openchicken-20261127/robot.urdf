@@ -1,0 +1,693 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot name="openchicken_rl_visual">
+  <link name="world" />
+  <link name="body_0">
+    <visual name="visual_0_seeed_bearing__configuration__22x16x4">
+      <origin xyz="0.006 0.0175 -0.005" rpy="-0 -0 0" />
+      <geometry>
+        <mesh filename="assets/seeed_bearing__configuration__22x16x4.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_0">
+        <color rgba="0.650980 0.678431 0.690196 1" />
+      </material>
+    </visual>
+    <visual name="visual_1_right_shell">
+      <origin xyz="0.004 -0.0005 -0.0175" rpy="-0 -0 1.570796327" />
+      <geometry>
+        <mesh filename="assets/right_shell.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_1">
+        <color rgba="0.945098 0.937255 0.909804 1" />
+      </material>
+    </visual>
+    <visual name="visual_2_banana_pcb_locker">
+      <origin xyz="0.0042 -0 -0.0175215" rpy="0 0 1.570796327" />
+      <geometry>
+        <mesh filename="assets/banana_pcb_locker.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_2">
+        <color rgba="0.160784 0.176471 0.180392 1" />
+      </material>
+    </visual>
+    <visual name="visual_3_trunk_base">
+      <origin xyz="0.004 -0 -0.0175" rpy="-0 -0 1.570796327" />
+      <geometry>
+        <mesh filename="assets/trunk_base.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_3">
+        <color rgba="0.160784 0.176471 0.180392 1" />
+      </material>
+    </visual>
+    <visual name="visual_4_xl330">
+      <origin xyz="0.006 0.0175 0.0115" rpy="0 -1.570796327 3.141592654" />
+      <geometry>
+        <mesh filename="assets/xl330.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_4">
+        <color rgba="0.160784 0.176471 0.180392 1" />
+      </material>
+    </visual>
+    <visual name="visual_5_power_support">
+      <origin xyz="0.004 -0 -0.0175215" rpy="0 0 1.570796327" />
+      <geometry>
+        <mesh filename="assets/power_support.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_5">
+        <color rgba="0.945098 0.937255 0.909804 1" />
+      </material>
+    </visual>
+    <visual name="visual_6_np_f970">
+      <origin xyz="-0.0359693 0 -0.00385049" rpy="3.124139371 -0 -1.570796327" />
+      <geometry>
+        <mesh filename="assets/np_f970.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_6">
+        <color rgba="0.160784 0.176471 0.180392 1" />
+      </material>
+    </visual>
+    <visual name="visual_7_xl330">
+      <origin xyz="0.006 -0.0175 0.0115" rpy="0 -1.570796327 3.141592654" />
+      <geometry>
+        <mesh filename="assets/xl330.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_7">
+        <color rgba="0.160784 0.176471 0.180392 1" />
+      </material>
+    </visual>
+    <visual name="visual_8_left_shell">
+      <origin xyz="0.004 -0 -0.0175785" rpy="0 -0 1.570796327" />
+      <geometry>
+        <mesh filename="assets/left_shell.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_8">
+        <color rgba="0.945098 0.937255 0.909804 1" />
+      </material>
+    </visual>
+    <visual name="visual_9_seeed_bearing__configuration__22x16x4">
+      <origin xyz="0.006 -0.0175 -0.005" rpy="-0 -0 0" />
+      <geometry>
+        <mesh filename="assets/seeed_bearing__configuration__22x16x4.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_9">
+        <color rgba="0.650980 0.678431 0.690196 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="fixed_0" type="fixed">
+    <parent link="world" />
+    <child link="body_0" />
+    <origin xyz="0 0 0.12" rpy="0 -0 0" />
+  </joint>
+  <link name="body_1">
+    <visual name="visual_10_yaw2roll">
+      <origin xyz="-0.0175 -0.002 0.0125" rpy="3.141592654 -0 0" />
+      <geometry>
+        <mesh filename="assets/yaw2roll.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_10">
+        <color rgba="0.160784 0.176471 0.180392 1" />
+      </material>
+    </visual>
+    <visual name="visual_11_xl330">
+      <origin xyz="-0 0 0.0125" rpy="-3.141592654 -0 -1.570796327" />
+      <geometry>
+        <mesh filename="assets/xl330.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_11">
+        <color rgba="0.160784 0.176471 0.180392 1" />
+      </material>
+    </visual>
+    <visual name="visual_12_seeed_bearing__configuration__22x16x4">
+      <origin xyz="-0 0.0165 0.0125" rpy="0 1.570796327 -1.570796327" />
+      <geometry>
+        <mesh filename="assets/seeed_bearing__configuration__22x16x4.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_12">
+        <color rgba="0.650980 0.678431 0.690196 1" />
+      </material>
+    </visual>
+    <visual name="visual_13_bearing_roll">
+      <origin xyz="-0.0175 -0.002 0.0125" rpy="3.141592654 -0 0" />
+      <geometry>
+        <mesh filename="assets/bearing_roll.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_13">
+        <color rgba="0.160784 0.176471 0.180392 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="left_hip_yaw" type="revolute">
+    <parent link="body_0" />
+    <child link="body_1" />
+    <origin xyz="0.006 0.0175 -0.005" rpy="3.141592654 -0 1.570796327" />
+    <axis xyz="0 0 1" />
+    <limit lower="-0.4363323129985824" upper="0.5235987755982988" effort="1" velocity="1" />
+  </joint>
+  <link name="body_2">
+    <visual name="visual_14_seeed_bearing__configuration__22x16x4">
+      <origin xyz="0.021 0 -0.0185" rpy="1.570796327 -0 1.570796327" />
+      <geometry>
+        <mesh filename="assets/seeed_bearing__configuration__22x16x4.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_14">
+        <color rgba="0.650980 0.678431 0.690196 1" />
+      </material>
+    </visual>
+    <visual name="visual_15_hip_l">
+      <origin xyz="-0.0175 0 -0.0185" rpy="-1.570796327 -0 -0" />
+      <geometry>
+        <mesh filename="assets/hip_l.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_15">
+        <color rgba="0.650980 0.678431 0.690196 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="left_hip_roll" type="revolute">
+    <parent link="body_1" />
+    <child link="body_2" />
+    <origin xyz="0 0.0165 0.0125" rpy="-1.570796327 -0 0" />
+    <axis xyz="0 0 1" />
+    <limit lower="-0.3839724354387525" upper="0.3839724354387525" effort="1" velocity="1" />
+  </joint>
+  <link name="body_3">
+    <visual name="visual_16_upper_leg_left">
+      <origin xyz="-0 -0 -0.0425" rpy="0 -1.570796327 -1.570796327" />
+      <geometry>
+        <mesh filename="assets/upper_leg_left.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_16">
+        <color rgba="0.945098 0.937255 0.909804 1" />
+      </material>
+    </visual>
+    <visual name="visual_17_xl330">
+      <origin xyz="0.022 0.0357771 0.0125" rpy="0 -1.570796327 -3.141592654" />
+      <geometry>
+        <mesh filename="assets/xl330.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_17">
+        <color rgba="0.160784 0.176471 0.180392 1" />
+      </material>
+    </visual>
+    <visual name="visual_18_upper_leg_rigidity_plate">
+      <origin xyz="0 -0 -0.0425" rpy="0 -1.570796327 -1.570796327" />
+      <geometry>
+        <mesh filename="assets/upper_leg_rigidity_plate.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_18">
+        <color rgba="0.160784 0.176471 0.180392 1" />
+      </material>
+    </visual>
+    <visual name="visual_19_seeed_bearing__configuration__22x16x4">
+      <origin xyz="0.022 0.0357771 -0.004" rpy="0 -0 3.141592654" />
+      <geometry>
+        <mesh filename="assets/seeed_bearing__configuration__22x16x4.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_19">
+        <color rgba="0.650980 0.678431 0.690196 1" />
+      </material>
+    </visual>
+    <visual name="visual_20_xl330">
+      <origin xyz="-0 -0 0.0125" rpy="0 -1.570796327 1.570796327" />
+      <geometry>
+        <mesh filename="assets/xl330.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_20">
+        <color rgba="0.160784 0.176471 0.180392 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="left_hip_pitch" type="revolute">
+    <parent link="body_2" />
+    <child link="body_3" />
+    <origin xyz="0.025 0 -0.0185" rpy="-1.570796327 -0 -1.570796327" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.570796326795005" upper="1.5707963267947882" effort="1" velocity="1" />
+  </joint>
+  <link name="body_4">
+    <visual name="visual_21_leg">
+      <origin xyz="-0.022 0.0357771 0.0385" rpy="0 1.570796327 -1.570796327" />
+      <geometry>
+        <mesh filename="assets/leg.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_21">
+        <color rgba="0.160784 0.176471 0.180392 1" />
+      </material>
+    </visual>
+    <visual name="visual_22_xl330">
+      <origin xyz="0 0.042 -0.0115" rpy="0 -1.570796327 -1.570796327" />
+      <geometry>
+        <mesh filename="assets/xl330.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_22">
+        <color rgba="0.160784 0.176471 0.180392 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="left_knee" type="revolute">
+    <parent link="body_3" />
+    <child link="body_4" />
+    <origin xyz="0.022 0.0357771 -0.004" rpy="3.141592654 -0 1.570796327" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.570796326795012" upper="1.570796326794781" effort="1" velocity="1" />
+  </joint>
+  <link name="body_5">
+    <visual name="visual_23_sole_left">
+      <origin xyz="-0.022 0.00622291 -0.0647" rpy="0 -1.570796327 -1.570796327" />
+      <geometry>
+        <mesh filename="assets/sole_left.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_23">
+        <color rgba="0.945098 0.937255 0.909804 1" />
+      </material>
+    </visual>
+    <visual name="visual_24_foot_left">
+      <origin xyz="-0.022 0.00622291 -0.0647" rpy="0 -1.570796327 -1.570796327" />
+      <geometry>
+        <mesh filename="assets/foot_left.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_24">
+        <color rgba="0.850980 0.211765 0.168627 1" />
+      </material>
+    </visual>
+    <visual name="visual_25_seeed_bearing__configuration_default">
+      <origin xyz="0 0 -0.0322" rpy="0 -0 3.141592654" />
+      <geometry>
+        <mesh filename="assets/seeed_bearing__configuration_default.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_25">
+        <color rgba="0.650980 0.678431 0.690196 1" />
+      </material>
+    </visual>
+    <visual name="visual_26_ankle_left">
+      <origin xyz="-0.022 0.00622291 -0.0647" rpy="0 -1.570796327 -1.570796327" />
+      <geometry>
+        <mesh filename="assets/ankle_left.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_26">
+        <color rgba="0.850980 0.211765 0.168627 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="left_ankle" type="revolute">
+    <parent link="body_4" />
+    <child link="body_5" />
+    <origin xyz="0 0.042 -0.026" rpy="3.141592654 -0 0" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.5707963267949019" upper="1.5707963267948912" effort="1" velocity="1" />
+  </joint>
+  <link name="body_6">
+    <visual name="visual_27_neck">
+      <origin xyz="0.022 0.05 0.028" rpy="0 1.570796327 -1.570796327" />
+      <geometry>
+        <mesh filename="assets/neck.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_27">
+        <color rgba="0.160784 0.176471 0.180392 1" />
+      </material>
+    </visual>
+    <visual name="visual_28_xl330">
+      <origin xyz="0 0 0.0145" rpy="0 -1.570796327 -1.570796327" />
+      <geometry>
+        <mesh filename="assets/xl330.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_28">
+        <color rgba="0.160784 0.176471 0.180392 1" />
+      </material>
+    </visual>
+    <visual name="visual_29_xl330">
+      <origin xyz="0 -0.05 0.0145" rpy="0 -1.570796327 1.570796327" />
+      <geometry>
+        <mesh filename="assets/xl330.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_29">
+        <color rgba="0.160784 0.176471 0.180392 1" />
+      </material>
+    </visual>
+    <visual name="visual_30_neck">
+      <origin xyz="0.022 0.05 0.003" rpy="0 1.570796327 -1.570796327" />
+      <geometry>
+        <mesh filename="assets/neck.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_30">
+        <color rgba="0.160784 0.176471 0.180392 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="neck_pitch" type="revolute">
+    <parent link="body_0" />
+    <child link="body_6" />
+    <origin xyz="0.026 0.0145 0.0324215" rpy="-1.570796327 0 3.141592654" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.5707963267948966" upper="1.0471975511965976" effort="1" velocity="1" />
+  </joint>
+  <link name="body_7">
+    <visual name="visual_31_neck_pitch">
+      <origin xyz="-0 0.0287931 -0.0145" rpy="0 -1.570796327 -1.570796327" />
+      <geometry>
+        <mesh filename="assets/neck_pitch.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_31">
+        <color rgba="0.160784 0.176471 0.180392 1" />
+      </material>
+    </visual>
+    <visual name="visual_32_seeed_bearing__configuration__22x16x4">
+      <origin xyz="-0 0.0207931 -0.0145" rpy="1.570796327 -0 0" />
+      <geometry>
+        <mesh filename="assets/seeed_bearing__configuration__22x16x4.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_32">
+        <color rgba="0.650980 0.678431 0.690196 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="head_pitch" type="revolute">
+    <parent link="body_6" />
+    <child link="body_7" />
+    <origin xyz="0 -0.05 -0" rpy="3.141592654 -0 0" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.5707963267948974" upper="1.5707963267948957" effort="1" velocity="1" />
+  </joint>
+  <link name="body_8">
+    <visual name="visual_33_openchicken_yaw_roll_motion">
+      <origin xyz="0 0 0" rpy="0 -0 0" />
+      <geometry>
+        <mesh filename="assets/openchicken_yaw_roll_motion.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_33">
+        <color rgba="0.160784 0.176471 0.180392 1" />
+      </material>
+    </visual>
+    <visual name="visual_34_xl330">
+      <origin xyz="0 0 0.0145" rpy="0 -1.570796327 -1.570796327" />
+      <geometry>
+        <mesh filename="assets/xl330.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_34">
+        <color rgba="0.160784 0.176471 0.180392 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="head_yaw" type="revolute">
+    <parent link="body_7" />
+    <child link="body_8" />
+    <origin xyz="-0 0.0186931 -0.0145" rpy="1.570796327 -0 -3.141592654" />
+    <axis xyz="0 0 1" />
+    <limit lower="-2.967059728390373" upper="2.967059728390348" effort="1" velocity="1" />
+  </joint>
+  <link name="body_9">
+    <visual name="visual_35_openchicken_bottom_head">
+      <origin xyz="0 0 -0.0035" rpy="-1.909408781e-10 -3.745255084e-08 0.01019632679" />
+      <geometry>
+        <mesh filename="assets/openchicken_bottom_head.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_35">
+        <color rgba="0.850980 0.415686 0.196078 1" />
+      </material>
+    </visual>
+    <visual name="visual_36_xl330">
+      <origin xyz="-5.430619871e-10 -2.768642732e-12 0.011" rpy="1.5758945 -1.570796289 -3.136494491" />
+      <geometry>
+        <mesh filename="assets/xl330.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_36">
+        <color rgba="0.160784 0.176471 0.180392 1" />
+      </material>
+    </visual>
+    <visual name="visual_37_openchicken_upper_shell">
+      <origin xyz="0 0 -0.0035" rpy="-1.909408781e-10 -3.745255084e-08 0.01019632679" />
+      <geometry>
+        <mesh filename="assets/visual/openchicken_upper_shell.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_37">
+        <color rgba="0.945098 0.937255 0.909804 1" />
+      </material>
+    </visual>
+    <visual name="visual_38_openchicken_upper_beak">
+      <origin xyz="0 0 -0.0035" rpy="-1.909408781e-10 -3.745255084e-08 0.01019632679" />
+      <geometry>
+        <mesh filename="assets/visual/openchicken_upper_beak.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_38">
+        <color rgba="0.937255 0.768627 0.466667 1" />
+      </material>
+    </visual>
+    <visual name="visual_39_openchicken_eye_frame">
+      <origin xyz="0 0 -0.0035" rpy="-1.909408781e-10 -3.745255084e-08 0.01019632679" />
+      <geometry>
+        <mesh filename="assets/visual/openchicken_eye_frame.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_39">
+        <color rgba="0.160784 0.176471 0.180392 1" />
+      </material>
+    </visual>
+    <visual name="visual_40_openchicken_head_internals">
+      <origin xyz="0 0 -0.0035" rpy="-1.909408781e-10 -3.745255084e-08 0.01019632679" />
+      <geometry>
+        <mesh filename="assets/visual/openchicken_head_internals.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_40">
+        <color rgba="0.160784 0.176471 0.180392 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="head_roll" type="revolute">
+    <parent link="body_8" />
+    <child link="body_9" />
+    <origin xyz="-0.0179 0 0.0145" rpy="0 -1.570796327 -0" />
+    <axis xyz="0 0 1" />
+    <limit lower="-0.43633231299859127" upper="0.4363323129985735" effort="1" velocity="1" />
+  </joint>
+  <link name="body_10">
+    <visual name="visual_41_openchicken_comb">
+      <origin xyz="0 0 0" rpy="0 -0 0" />
+      <geometry>
+        <mesh filename="assets/openchicken_comb.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_41">
+        <color rgba="0.850980 0.211765 0.168627 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="fixed_10" type="fixed">
+    <parent link="body_9" />
+    <child link="body_10" />
+    <origin xyz="0 0 -0.0035" rpy="-1.909408781e-10 -3.745255084e-08 0.01019632679" />
+  </joint>
+  <link name="body_11">
+    <visual name="visual_42_openchicken_lower_beak">
+      <origin xyz="0 0 0" rpy="0 -0 0" />
+      <geometry>
+        <mesh filename="assets/openchicken_lower_beak.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_42">
+        <color rgba="0.937255 0.768627 0.466667 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="passive_beak" type="revolute">
+    <parent link="body_9" />
+    <child link="body_11" />
+    <origin xyz="-0.001160025633 0.01568898774 -0.05535000004" rpy="-1.570740163 1.570792691 -3.131343836" />
+    <axis xyz="0 0 -1" />
+    <limit lower="0" upper="0.5235987755983" effort="1" velocity="1" />
+  </joint>
+  <link name="body_12">
+    <visual name="visual_43_yaw2roll">
+      <origin xyz="-0.0175 -0.002 0.0125" rpy="3.141592654 -0 0" />
+      <geometry>
+        <mesh filename="assets/yaw2roll.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_43">
+        <color rgba="0.160784 0.176471 0.180392 1" />
+      </material>
+    </visual>
+    <visual name="visual_44_xl330">
+      <origin xyz="-0 0 0.0125" rpy="-3.141592654 -0 -1.570796327" />
+      <geometry>
+        <mesh filename="assets/xl330.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_44">
+        <color rgba="0.160784 0.176471 0.180392 1" />
+      </material>
+    </visual>
+    <visual name="visual_45_bearing_roll">
+      <origin xyz="-0.0175 -0.002 0.0125" rpy="3.141592654 -0 0" />
+      <geometry>
+        <mesh filename="assets/bearing_roll.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_45">
+        <color rgba="0.160784 0.176471 0.180392 1" />
+      </material>
+    </visual>
+    <visual name="visual_46_seeed_bearing__configuration__22x16x4">
+      <origin xyz="-0 0.0165 0.0125" rpy="0 1.570796327 -1.570796327" />
+      <geometry>
+        <mesh filename="assets/seeed_bearing__configuration__22x16x4.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_46">
+        <color rgba="0.650980 0.678431 0.690196 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="right_hip_yaw" type="revolute">
+    <parent link="body_0" />
+    <child link="body_12" />
+    <origin xyz="0.006 -0.0175 -0.005" rpy="3.141592654 -0 1.570796327" />
+    <axis xyz="0 0 1" />
+    <limit lower="-0.5235987755982988" upper="0.4363323129985824" effort="1" velocity="1" />
+  </joint>
+  <link name="body_13">
+    <visual name="visual_47_hip_l">
+      <origin xyz="-0.0175 0 -0.0185" rpy="-1.570796327 -0 0" />
+      <geometry>
+        <mesh filename="assets/hip_l.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_47">
+        <color rgba="0.650980 0.678431 0.690196 1" />
+      </material>
+    </visual>
+    <visual name="visual_48_seeed_bearing__configuration__22x16x4">
+      <origin xyz="0.025 0 -0.0185" rpy="1.570796327 -0 -1.570796327" />
+      <geometry>
+        <mesh filename="assets/seeed_bearing__configuration__22x16x4.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_48">
+        <color rgba="0.650980 0.678431 0.690196 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="right_hip_roll" type="revolute">
+    <parent link="body_12" />
+    <child link="body_13" />
+    <origin xyz="-0 0.0165 0.0125" rpy="1.570796327 0 3.141592654" />
+    <axis xyz="0 0 1" />
+    <limit lower="-0.3839724354387525" upper="0.3839724354387525" effort="1" velocity="1" />
+  </joint>
+  <link name="body_14">
+    <visual name="visual_49_xl330">
+      <origin xyz="-0.022 0.0357771 0.0125" rpy="0 -1.570796327 -0" />
+      <geometry>
+        <mesh filename="assets/xl330.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_49">
+        <color rgba="0.160784 0.176471 0.180392 1" />
+      </material>
+    </visual>
+    <visual name="visual_50_seeed_bearing__configuration__22x16x4">
+      <origin xyz="-0.022 0.0357771 0" rpy="3.141592654 -0 -0" />
+      <geometry>
+        <mesh filename="assets/seeed_bearing__configuration__22x16x4.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_50">
+        <color rgba="0.650980 0.678431 0.690196 1" />
+      </material>
+    </visual>
+    <visual name="visual_51_upper_leg_rigidity_plate">
+      <origin xyz="0 0 0.0435" rpy="0 1.570796327 1.570796327" />
+      <geometry>
+        <mesh filename="assets/upper_leg_rigidity_plate.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_51">
+        <color rgba="0.160784 0.176471 0.180392 1" />
+      </material>
+    </visual>
+    <visual name="visual_52_upper_leg_right">
+      <origin xyz="-0 0 -0.0425" rpy="0 1.570796327 1.570796327" />
+      <geometry>
+        <mesh filename="assets/upper_leg_right.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_52">
+        <color rgba="0.945098 0.937255 0.909804 1" />
+      </material>
+    </visual>
+    <visual name="visual_53_xl330">
+      <origin xyz="0 0 0.0125" rpy="0 -1.570796327 1.570796327" />
+      <geometry>
+        <mesh filename="assets/xl330.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_53">
+        <color rgba="0.160784 0.176471 0.180392 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="right_hip_pitch" type="revolute">
+    <parent link="body_13" />
+    <child link="body_14" />
+    <origin xyz="0.025 0 -0.0185" rpy="-1.570796327 -0 -1.570796327" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.5707963267949268" upper="1.5707963267948664" effort="1" velocity="1" />
+  </joint>
+  <link name="body_15">
+    <visual name="visual_54_xl330">
+      <origin xyz="-0.042 0 -0.0115" rpy="0 -1.570796327 -0" />
+      <geometry>
+        <mesh filename="assets/xl330.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_54">
+        <color rgba="0.160784 0.176471 0.180392 1" />
+      </material>
+    </visual>
+    <visual name="visual_55_leg">
+      <origin xyz="-0.0357771 -0.022 0.0385" rpy="0 1.570796327 -0" />
+      <geometry>
+        <mesh filename="assets/leg.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_55">
+        <color rgba="0.160784 0.176471 0.180392 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="right_knee" type="revolute">
+    <parent link="body_14" />
+    <child link="body_15" />
+    <origin xyz="-0.022 0.0357771 -0.004" rpy="3.141592654 -0 -0" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.570796326794932" upper="1.570796326794861" effort="1" velocity="1" />
+  </joint>
+  <link name="body_16">
+    <visual name="visual_56_ankle_right">
+      <origin xyz="0.022 0.00622291 -0.0647" rpy="0 1.570796327 1.570796327" />
+      <geometry>
+        <mesh filename="assets/ankle_right.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_56">
+        <color rgba="0.850980 0.211765 0.168627 1" />
+      </material>
+    </visual>
+    <visual name="visual_57_sole_right">
+      <origin xyz="0.022 0.00622291 -0.0647" rpy="0 1.570796327 1.570796327" />
+      <geometry>
+        <mesh filename="assets/sole_right.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_57">
+        <color rgba="0.945098 0.937255 0.909804 1" />
+      </material>
+    </visual>
+    <visual name="visual_58_seeed_bearing__configuration_default">
+      <origin xyz="-0 0 -0.0292" rpy="3.141592654 -0 -0" />
+      <geometry>
+        <mesh filename="assets/seeed_bearing__configuration_default.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_58">
+        <color rgba="0.650980 0.678431 0.690196 1" />
+      </material>
+    </visual>
+    <visual name="visual_59_foot_right">
+      <origin xyz="0.022 0.00622291 -0.0647" rpy="0 1.570796327 1.570796327" />
+      <geometry>
+        <mesh filename="assets/foot_right.stl" scale="1 1 1" />
+      </geometry>
+      <material name="visual_material_59">
+        <color rgba="0.850980 0.211765 0.168627 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="right_ankle" type="revolute">
+    <parent link="body_15" />
+    <child link="body_16" />
+    <origin xyz="-0.042 0 -0.026" rpy="-3.141592654 -0 1.570796327" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.5707963267949054" upper="1.5707963267948877" effort="1" velocity="1" />
+  </joint>
+</robot>

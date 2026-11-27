@@ -36,7 +36,7 @@ class StreamTests(unittest.IsolatedAsyncioTestCase):
                 return {'accepted':True}
             rpc=SimpleNamespace(call=call,close=AsyncMock());self.rpcs.append(rpc);return rpc
         profile=dict(version=VERSION,sha256='test',parameters=DEFAULTS,bindings=BINDINGS)
-        return ControlStream(factory,factory,lambda:profile,lambda:None,lambda *args:self.errors.append(args))
+        return ControlStream(factory,lambda:profile,lambda *args:self.errors.append(args))
 
     def payload(self, vx=0):
         return dict(version=VERSION,sha256='test',deadline=time.monotonic()+.24,

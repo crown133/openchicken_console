@@ -40,15 +40,26 @@ OpenChicken 机器人监控与配置测试台。运行监控和新机测试共�
 本机已迁入原 openchicken1 档案并设为默认，连接 `radxa-zero3`（`192.168.3.182:5557`）。私有配置保存在 Git 忽略的 `console/config/observers/openchicken1.host.json`。状态端口为 5557，控制端口为 5558；两种模式保持状态订阅，仅 Monitor 会话连接所选机器人的控制端口。进入 Monitor 只连接，不自动接管、init 或使能。
 
 ```sh
-cd /home/cyz/openchicken/console/openchicken_console/console
-PYTHONDONTWRITEBYTECODE=1 /home/cyz/miniconda3/envs/LocoMujoco/bin/python -m host.server --port 8106 --demos 0 --robot-config config/observers/openchicken1.host.json
+cd /home/cyz/openchicken/console/openchicken_console
+bash start.sh
 ```
 
+脚本使用系统 `/usr/bin/python3`，不依赖 Conda。不存在 `.venv` 时自动创建；首次运行、依赖清单变化或必要模块缺失时，自动安装 `requirements.txt`。环境齐全时直接启动，不重复安装。安装失败则停止，不继续启动服务。首次安装需要网络；系统缺少 `python3-venv` 时会提示，不修改系统配置。可从任意目录运行脚本的绝对路径。
+
+也支持 `zsh start.sh`。脚本仅在自身进程中清除外部 `PYTHONPATH`、`PYTHONHOME` 并禁用用户级 Python 包，避免 ROS 等环境影响依赖检查和运行；不会修改当前终端或系统配置。
+
+关闭最后一个监控/配置网页后，后台等待 30 秒自动退出；刷新或在这期间重新打开页面会取消退出。首次启动尚未打开网页时不会自动退出。如需一直在后台运行，使用 `bash start.sh --browser-exit-delay 0`。自动退出依据网页连接断开判断，浏览器崩溃或连接持续中断也适用。
+
 使用此命令重启可恢复默认连接；机器人未开机或网络不可达时显示离线。私有配置不随 Git 克隆，其他开发主机需自行配对。SSH 登录信息在机器人档案中管理。
+
+默认入口 `/` 跳转至英文 `/en/`；右上角 EN / CN 可切换语言，中文地址为 `/cn/`，切换保留当前工作模式。
 
 ### 同页工作模式
 
 - Monitor / Commissioning 按钮在当前页面切换；保留三维视图、曲线数据和未保存的 N03 表格，不重新打开窗口。旧 `/commissioning/` 地址跳转到统一入口。
+- 进入 Commissioning 后，使用本页已保存的管理员 SSH 凭据检查运控状态；缺少凭据时显示连接入口。仅停止正在运行的 padd/netpadd、监控桥接和 robotd，停止 robotd 前请求 relax 并等待 Limp / enabled=false；未安装或未启动则直接跳过，不循环重试。configd、tofd 保留。返回 Monitor 后点击“恢复运控服务”，只恢复进入配置前运行的服务，不执行 init 或使能。
+- N03 可先读取再保存参考值；表格显示方向、Homing Offset、PWM slope、Return Delay、Shutdown、错误位、力矩及更多寄存器。保存参考值只更新档案，不写舵机；读数带采集时间并标记为快照。
+- N03「一键配置差异」会保存当前参考值，重新读取后仅写入方向、Homing Offset、PWM slope、Return Delay、Shutdown、运行模式的差异，并逐项回读、归档修改前后结果。ID、波特率、协议和错误位不写入；失败或未确认的项直接显示在配置结果中。全过程不使能力矩。
 - Commissioning 在后端拒绝运动命令。SSH 配置操作沿用现有接口；浏览器手柄和键盘不参与运动控制。
 - 当前窗口持有控制权时，切换到 Commissioning 会提示停止并松力，收到结果后再退出控制会话。失败时保留原模式并显示错误。没有控制权时不向机器人发送停止命令。
 - 多个窗口共享状态和按需建立的控制连接；一个窗口切换模式不关闭其他 Monitor 窗口使用的连接。最后一个 Monitor 会话退出后关闭真实控制连接。
@@ -68,9 +79,9 @@ PYTHONDONTWRITEBYTECODE=1 /home/cyz/miniconda3/envs/LocoMujoco/bin/python -m hos
 
 | 页面 | 地址 |
 |---|---|
-| 中文监控 | http://127.0.0.1:8106/ |
+| 中文监控 | http://127.0.0.1:8106/cn/ |
 | 英文监控 | http://127.0.0.1:8106/en/ |
-| 中文新机配置测试 | http://127.0.0.1:8106/?mode=commissioning |
+| 中文新机配置测试 | http://127.0.0.1:8106/cn/?mode=commissioning |
 | 英文新机配置测试 | http://127.0.0.1:8106/en/?mode=commissioning |
 
 仅需要空白配置测试台时，将 `--demos 3` 改为 `--demos 0`。端口可用 `--port` 修改；语言由网址区分，页面内不提供语言切换。
@@ -116,6 +127,7 @@ PYTHONDONTWRITEBYTECODE=1 python -m host.server --port 8106 --demos 3
 
 - 中英文独立地址、浅色／深色主题、响应式布局及机器人档案管理。
 - URDF 三维关节姿态、机身朝向显示、可点选关节简图；Head/Body orientation 独立显示。
+- 显示模型使用 2026-11-27 本地 `openchicken_rl/robot_walk.xml` 快照，保留鸡冠、上下喙及分件配色。14 个遥测关节沿用原名称；无遥测的 `passive_beak` 保持闭合。模型资源与来源哈希位于 `console/models/openchicken-20261127/`，不改变实机控制或标定。
 - 关节详情按角度、电压、电流、温度展示；degree/rad 切换同步到关节曲线。
 - Requested、Submitted、Feedback 曲线；支持暂停跟随、缩放、拖动及数值查看。Submitted 表示已提交目标，不代表舵机已到达。
 - 系统、电源、音频及可用传感器状态；未采集、无效或失联的数据明确显示未知，不用模拟值补齐。
