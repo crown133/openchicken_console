@@ -148,7 +148,12 @@ class RuntimeAgent(SystemAgent):
             rpc = Rpc(self.robot_socket)
             try:
                 self.model = await rpc.call('robot.model')
-                await rpc.call('robot.subscribe', {'hz': 20})
+                try:
+                    await rpc.call('robot.subscribe', {'hz': 20, 'startup_feedback': True})
+                except ValueError as exc:
+                    if 'unknown field `startup_feedback`' not in str(exc):
+                        raise
+                    await rpc.call('robot.subscribe', {'hz': 20})
                 self.boot_id = str(uuid.uuid4())
                 while line := await rpc.reader.readline():
                     message = json.loads(line)
@@ -191,14 +196,17 @@ class RuntimeAgent(SystemAgent):
                 except (OSError, ValueError, ImportError) as exc:
                     self.pad_profile = None
                     self.pad_error = str(exc)
-                self.system = await asyncio.to_thread(self.probe.sample, temperature=False)
+                self.system = await asyncio.to_thread(self.probe.sample)
                 try:
                     self.health = await rpc.call('robot.health')
+                except (OSError, ValueError, asyncio.TimeoutError):
+                    self.health = {}
+                try:
                     self.policies = await rpc.call('robot.policies')
                     built_in = (await rpc.call('robot.skills')).get('built_in', [])
                     self.policies['skills'] = list(dict.fromkeys(self.policies.get('skills', []) + built_in))
                 except (OSError, ValueError, asyncio.TimeoutError):
-                    self.health = self.policies = {}
+                    self.policies = {}
                 await asyncio.sleep(1)
         finally:
             await rpc.close()

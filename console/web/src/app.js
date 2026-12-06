@@ -12,7 +12,7 @@ import { rawImu, mountedImu } from './imu_raw.js?v=20261030-head-mount';
 import { angleText } from './angles.js';
 import { jointFeed, modelPose } from './view-pose.js?v=20261030-live-3d';
 import { OrientationPanels } from './orientation-panel.js?v=20261127-i18n';
-import { tr, localize, locale, english, skillLabel } from './i18n.js?v=20261127-i18n';
+import { tr, localize, locale, english, skillLabel } from './i18n.js?v=20261206-diagnostics';
 
 const $ = id => document.getElementById(id);
 const esc = text => String(text ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -28,7 +28,7 @@ const pending=new Map(), histories=new Map(), keys=new Set();
 const orientationPanels=new OrientationPanels(()=>render(true));
 const xbox=new XboxInput();
 const gamepadView=new GamepadView($('gamepad-inspector'));
-const mouthPwm=new MouthPwm($('mouth-pwm'),{context:()=>({id:selected,online:!!live()?.online,state:live()?.mouth_pwm,allowed:commissioning&&connected&&!switchingMode&&!modeSyncBusy&&modeSelection===selected&&!frozen&&!replay&&!!live()?.online&&!!live()?.capabilities.pwm}),send:(id,payload)=>request('pwm',id,payload)});
+const mouthPwm=new MouthPwm($('mouth-pwm'),{context:()=>({id:selected,online:!!live()?.online,state:live()?.mouth_pwm,allowed:commissioning&&connected&&!switchingMode&&!modeSyncBusy&&modeSelection===selected&&!frozen&&!replay&&!!live()?.online&&runtimeConnected(live())&&!!live()?.capabilities.pwm}),send:(id,payload)=>request('pwm',id,payload)});
 const mouthControl=new MouthControl($('mouth-control'),{context:()=>({id:selected,state:live()?.mouth_output,allowed:ready()&&$('input-source').value!=='xbox'&&live()?.mouth_output?.backend==='pwm'&&!!live()?.mouth_output?.available}),send:(id,payload)=>notifyControl('mouth',id,payload)});
 const voicePanel=new VoicePanel($('voice-panel'),{context:()=>({id:selected,voice:latestFrame?.voice}),request:(type,payload)=>request(type,selected,payload),toast});
 let padFrame=null, padSampleAt=0, padCommandBusy=false;
@@ -88,7 +88,14 @@ function notifyControl(type, robotId=selected, payload={}, sentAt=Date.now()) {
 function live() { return robots.find(r=>r.robot_id===selected); }
 function current() { return replay ? replay.samples[replayIndex]?.state : frozen ? frozenState : live() || latestFrame?.empty_state; }
 function samples() { return replay ? replay.samples : frozen ? frozenSamples : histories.get(selected)||[]; }
-function canReach() { const r=live(); return !switchingMode && modeSelection===selected && !commissioning && connected && !frozen && !replay && r?.online && !r.runtime_maintenance && !manager.runtimeMaintenance?.busy && r.capabilities.motion && r.control_channel!=='connecting' && r.control_channel!=='disconnected' && ['simulation','robot'].includes(r.source); }
+// Keep the original runtime-feedback requirement for controls, separate from telemetry online.
+function runtimeConnected(r) { return r?.protocol!=='openchicken-runtime-v1' || r.runtime_status==='connected'; }
+function runtimeLabel(r) {
+  if (r?.runtime_status==='waiting') return '等待硬件';
+  if (runtimeConnected(r)) return r?.bringup||'未知';
+  return r?.runtime_health ? (r.runtime_health.control_loop?.ticks===0?'等待硬件':'运控反馈中断') : '运控服务未连接';
+}
+function canReach() { const r=live(); return !switchingMode && modeSelection===selected && !commissioning && connected && !frozen && !replay && r?.online && runtimeConnected(r) && !r.runtime_maintenance && !manager.runtimeMaintenance?.busy && r.capabilities.motion && r.control_channel!=='connecting' && r.control_channel!=='disconnected' && ['simulation','robot'].includes(r.source); }
 function canControl() { const r=live();return canReach()&&!sourceSwitching&&(r?.source!=='robot'||r.control_source?.mode==='console'); }
 function ready() { return canControl() && held===selected; }
 function clearKeys() { keys.clear(); document.querySelectorAll('[data-key]').forEach(e=>e.classList.remove('active')); }
@@ -166,7 +173,7 @@ function connect() {
         if (history.length>1300) history.splice(0,history.length-1300);
       }
     }
-    if (held && (!robots.find(r=>r.robot_id===held)?.online)) release('telemetry');
+    if (held && !robots.some(r=>r.robot_id===held && r.online && runtimeConnected(r))) release('telemetry');
     // Keep every telemetry sample; coalesce only the expensive visual updates.
     renderPending=true;
   };
@@ -247,7 +254,7 @@ function renderControls() {
   $('control-source-status').textContent=sourceSwitching?'正在切换，两路控制暂时禁用':source?.error||({bluetooth:source?.input_ready?'蓝牙直连 · 手柄已连接，输入就绪':source?.bluetooth_connected?'蓝牙直连 · 已连接，输入设备准备中':'蓝牙直连 · 等待手柄连接（切回蓝牙模式并开机，可再次点击切换来源重试）',console:'监控端控制 · 板端手柄蓝牙已屏蔽',switching:'板端正在切换'}[source?.mode]||'控制来源服务未就绪，请更新板端');
   $('control-source-apply').disabled=sourceSwitching||!canReach()||!source?.available||r?.enabled!==false||r?.bringup!=='Limp'||(r?.controlled&&held!==selected);
   $('control-source').disabled=sourceSwitching;
-  const connectionLabel=!connected?(english?'Host disconnected':'主机断开'):!r?.online?(english?'Robot offline':'机器人离线'):commissioning?(english?'Robot online · Read-only':'机器人在线 · 只读'):r.control_channel==='not_configured'?(english?'Robot online · Control not configured':'机器人在线 · 控制未配置'):r.controlled&&held!==selected?(english?'Robot online · Control in use':'机器人在线 · 控制被占用'):r.control_channel==='connecting'?(english?'Robot online · Control connecting':'机器人在线 · 控制连接中'):r.control_channel==='connected'?(english?'Robot online · Control connected':'机器人在线 · 控制已连接'):(english?'Robot online · Control unavailable':'机器人在线 · 控制不可用');
+  const connectionLabel=!connected?(english?'Host disconnected':'主机断开'):!r?.online?(english?'Robot offline':'机器人离线'):!runtimeConnected(r)?`${english?'Robot online':'机器人在线'} · ${tr(runtimeLabel(r))}`:commissioning?(english?'Robot online · Read-only':'机器人在线 · 只读'):r.control_channel==='not_configured'?(english?'Robot online · Control not configured':'机器人在线 · 控制未配置'):r.controlled&&held!==selected?(english?'Robot online · Control in use':'机器人在线 · 控制被占用'):r.control_channel==='connecting'?(english?'Robot online · Control connecting':'机器人在线 · 控制连接中'):r.control_channel==='connected'?(english?'Robot online · Control connected':'机器人在线 · 控制已连接'):(english?'Robot online · Control unavailable':'机器人在线 · 控制不可用');
   if($('workspace-connection'))$('workspace-connection').textContent=connectionLabel;
   document.querySelectorAll('[data-workspace]').forEach(b=>b.disabled=switchingMode||!connected);
   gamepadView.bindings(r?.pad_profile?.bindings);
@@ -271,7 +278,8 @@ function renderControls() {
   $('backend-mode').textContent=displayed?.profile_id?'待配置':displayed?.protocol==='openchicken-runtime-v1'?'运控 IPC':displayed?.source==='robot'?(jointFeed(displayed)?'真实关节只读':'真实系统只读'):'本地开发 · 模拟控制';
   $('control-mode').textContent=displayed?.profile_id?'待配置':displayed?.protocol==='openchicken-runtime-v1'?'运控':displayed?.source==='robot'?(jointFeed(displayed)?'关节只读':'系统只读'):'模拟';
   $('machine-source').textContent=displayed?.source==='simulation'?'SIM':displayed?.source==='robot'?'REAL':displayed?.source==='snapshot'?'快照':'—';
-  $('machine-state').textContent=displayed?.source==='snapshot'?'未知':displayed?.online===false?'离线':displayed?.source==='robot' && displayed.protocol!=='openchicken-runtime-v1'?'运控未接入':['Limp','Homing','Ready'].includes(displayed?.bringup)?displayed.bringup:'未知';
+  $('machine-state').textContent=displayed?.source==='snapshot'?'未知':displayed?.online===false?'离线':displayed?.source==='robot' && displayed.protocol!=='openchicken-runtime-v1'?'运控未接入':displayed?.protocol==='openchicken-runtime-v1'?runtimeLabel(displayed):['Limp','Homing','Ready'].includes(displayed?.bringup)?displayed.bringup:'未知';
+  $('action-state').hidden=!displayed?.action;
   $('action-state').textContent=displayed?.action?`${SKILLS.find(s=>s[0]===displayed.action.skill)?.[1]||skillLabel(displayed.action.skill)} · ${displayed.action.status==='running'?'执行中':displayed.action.status==='cancelled'?'已取消':'已完成'}`:'动作由所选设备的能力列表提供';
   $('freeze').textContent=frozen?'返回实时':'定格画面';$('freeze').disabled=!!replay;
   $('record').disabled=!!replay || !connected || (r?.source==='snapshot' && !latestFrame?.recording.active);
@@ -294,7 +302,7 @@ function render(force=false) {
   const historic=state.source==='snapshot', stale=state.online===false && !replay && !frozen;
   $('robot-title').textContent=state.empty?tr('尚无机器人'):state.robot_id;
   $('robot-subtitle').textContent=state.empty?'点击新机建档，添加第一台机器人':`OPENCHICKEN ALPHA / ${state.joints.length} 个关节 / ${state.profile_id?'待配置':historic?'历史审计':replay?'录制回放':state.source==='robot'?(state.protocol==='openchicken-runtime-v1'?'运控状态':jointFeed(state)?'关节只读':'系统只读'):'本地模拟机器人'}`;
-  $('mode-banner').textContent=state.empty?'尚无机器人连接 · 三维仅为模型参考，所有测量值未知':state.profile_id?'新机档案 · 尚未配置连接；无真实采样数据':commissioning?(english?'Commissioning · Read-only telemetry · Switch to Monitor for motion':'配置模式 · 只读反馈 · 动作测试请切换运行监控'):replay?'历史回放中 · 控制已释放':frozen?'画面已定格 · 控制已释放；后台继续接收数据':historic?`历史配置快照 · ${state.captured_at||'采集时间未记录'} · 灰色数值为历史寄存器换算；三维仅显示参考站姿`:stale?'机器人反馈中断 · 操控已禁用':state.protocol==='openchicken-runtime-v1'?`运控状态 · ${state.policy||'—'} · ${fmt(state.control_loop?.hz)} Hz`:state.source==='robot'?`${jointFeed(state)?'真实关节只读':'真实系统只读'} · ${state.collection_valid?'系统采集有效':'部分系统指标未知'} · 运控未接入`:'模拟数据 · 支持键盘控制及录制；真实机器人尚未接入。';
+  $('mode-banner').textContent=state.empty?'尚无机器人连接 · 三维仅为模型参考，所有测量值未知':state.profile_id?'新机档案 · 尚未配置连接；无真实采样数据':commissioning?(english?'Commissioning · Read-only telemetry · Switch to Monitor for motion':'配置模式 · 只读反馈 · 动作测试请切换运行监控'):replay?'历史回放中 · 控制已释放':frozen?'画面已定格 · 控制已释放；后台继续接收数据':historic?`历史配置快照 · ${state.captured_at||'采集时间未记录'} · 灰色数值为历史寄存器换算；三维仅显示参考站姿`:stale?'机器人反馈中断 · 操控已禁用':state.protocol==='openchicken-runtime-v1'?(runtimeConnected(state)&&!state.runtime_health?.reason?`运控状态 · ${state.policy||'—'} · ${fmt(state.control_loop?.hz)} Hz`:`机器人在线 · ${runtimeLabel(state)}${state.runtime_health?.bus?.missing?.length?` · ${state.runtime_status==='waiting'?'无有效反馈':'舵机未响应'} · ID ${state.runtime_health.bus.missing.join(', ')}`:state.runtime_health?.reason?` · ${state.runtime_health.reason}`:''}`):state.source==='robot'?`${jointFeed(state)?'真实关节只读':'真实系统只读'} · ${state.collection_valid?'系统采集有效':'部分系统指标未知'} · 运控未接入`:'模拟数据 · 支持键盘控制及录制；真实机器人尚未接入。';
   const pose=modelPose(state);
   $('pose-label').textContent=state.empty||state.profile_id?'参考站姿 · 关节未采集':state.source==='robot'?(pose.referenceOnly?(stale?'反馈中断 · 三维参考姿态':'参考站姿 · 关节未采集'):
     `${replay?'回放关节反馈':frozen?'已定格关节反馈':'实机关节反馈'}${state.protocol==='openchicken-runtime-v1'?' · 运控关节映射':state.model_verified?'':' · 仅监控 · 映射待校验'}${pose.measuredJoints<state.joints.length?' · 缺失关节显示参考角度':''}`):historic?'参考站姿 · 历史寄存器未标定':replay?'回放反馈位置':frozen?'已定格':stale?'反馈中断 · 保留最后姿态':'反馈位置';
@@ -321,10 +329,10 @@ function render(force=false) {
     node.setAttribute('aria-pressed',String(joint.id===jointId));
     node.querySelector('.node-ring').setAttribute('stroke',joint.id===jointId?'#ff5250':tint);
     node.querySelector('.node-dot').setAttribute('fill',tint);
-    const value=node.querySelector('.node-value');value.setAttribute('fill',tint);value.textContent=angleText(stale?null:joint.position,angleUnit);
+    const value=node.querySelector('.node-value');value.setAttribute('fill',tint);value.textContent=angleText(stale||(!historic&&!joint.valid)?null:joint.position,angleUnit);
   }
   const joint=state.joints.find(j=>j.id===jointId);
-  setHTML($('joint-detail'),`<strong title="ID ${joint.id} · ${esc(joint.label)} / ${esc(joint.name)}">ID ${joint.id} · ${esc(joint.label)} / ${esc(joint.name)}</strong><small>当前位置 ${angleText(stale?null:joint.position,angleUnit,true)} · ${fmt(stale?null:joint.voltage)} V · ${fmt(joint.current_ma,0)} mA · ${fmt(joint.temperature,0)} °C${historic?' · 历史值':''}</small>`);
+  setHTML($('joint-detail'),`<strong title="ID ${joint.id} · ${esc(joint.label)} / ${esc(joint.name)}">ID ${joint.id} · ${esc(joint.label)} / ${esc(joint.name)}</strong><small>当前位置 ${angleText(stale||(!historic&&!joint.valid)?null:joint.position,angleUnit,true)} · ${fmt(stale||(!historic&&!joint.valid)?null:joint.voltage)} V · ${fmt(stale||(!historic&&!joint.valid)?null:joint.current_ma,0)} mA · ${fmt(stale||(!historic&&!joint.valid)?null:joint.temperature,0)} °C${historic?' · 历史值':''}</small>`);
   servoParameters.render(joint,state,manager.data.robots.find(r=>r.robot_id===state.robot_id),{recorded:!!replay||frozen||historic});
   const showAxes=$('joint-axes').checked;
   $('axis-info').hidden=!showAxes;

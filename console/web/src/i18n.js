@@ -3,6 +3,10 @@ export const skillLabel=(skill,fallback=skill)=>skill==='beautiful_chicken'?(eng
 export const locale=english?'en-US':'zh-CN';
 // One URL per language. Shared DOM and event handlers keep both versions in sync.
 const phrases={
+  '等待硬件':'Waiting for hardware',
+  '运控反馈中断':'Runtime feedback interrupted',
+  '运控服务未连接':'Runtime service unavailable',
+  '舵机未响应':'Servos not responding',
   '未绑定':'Unbound',
   '无位置反馈':'No position feedback',
   '控制来源':'Control source',

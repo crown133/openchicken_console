@@ -9,7 +9,7 @@ OpenChicken 机器人监控与配置测试台。运行监控和新机测试共�
 从 2026-11-02 起，后续监控台开发统一在此仓库进行：
 
 - 仓库：`git@github.com:crown133/openchicken_console.git`
-- 本机根目录：`/home/cyz/openchicken/console/openchicken_console`
+- 本机根目录：`/home/cyz/openchicken/openchicken_console`
 - 应用源码：本仓库的 `console/` 子目录。保留此层级，部分资源和测试依赖相邻目录。
 
 ## 界面预览
@@ -40,7 +40,7 @@ OpenChicken 机器人监控与配置测试台。运行监控和新机测试共�
 本机已迁入原 openchicken1 档案并设为默认，连接 `radxa-zero3`（`192.168.3.182:5557`）。私有配置保存在 Git 忽略的 `console/config/observers/openchicken1.host.json`。状态端口为 5557，控制端口为 5558；两种模式保持状态订阅，仅 Monitor 会话连接所选机器人的控制端口。进入 Monitor 只连接，不自动接管、init 或使能。
 
 ```sh
-cd /home/cyz/openchicken/console/openchicken_console
+cd /home/cyz/openchicken/openchicken_console
 bash start.sh
 ```
 
@@ -71,7 +71,7 @@ bash start.sh
 在终端执行以下命令，无需重新安装前端依赖：
 
 ```sh
-cd /home/cyz/openchicken/console/openchicken_console/console
+cd /home/cyz/openchicken/openchicken_console/console
 PYTHONDONTWRITEBYTECODE=1 /home/cyz/miniconda3/envs/LocoMujoco/bin/python -m host.server --port 8106 --demos 3
 ```
 

@@ -31,6 +31,9 @@ def orientation(sample, stamp, head=False):
 
 def snapshot(robot_id, boot_id, seq, now, frame, model, health, policies, head, system,
              connected, control):
+    if not connected:
+        frame = {}
+    waiting = frame.get('bringup') == 'Waiting'
     manifest = joint_manifest()
     names = model.get('joint_names', [])
     indices = {name: i for i, name in enumerate(names)}
@@ -52,18 +55,26 @@ def snapshot(robot_id, boot_id, seq, now, frame, model, health, policies, head, 
                    p=None, i=None, d=None, homing_offset=None, pwm_slope=None,
                    pwm_limit=None, drive_mode=None)
         row['status'] = 'unknown' if not valid else 'error' if row['error'] else 'ok'
+        if not valid:
+            for field in ('requested', 'submitted', 'velocity', 'current_ma', 'temperature', 'error'):
+                row[field] = None
         joints.append(row)
     system = dict(system)
     system.update(voltage=(health.get('battery') or {}).get('volts'),
-                  voltage_source='robotd', cpu_temp=health.get('cpu_temp_c', system.get('cpu_temp')))
+                  voltage_source='robotd', cpu_temp=health.get('cpu_temp_c') if health.get('cpu_temp_c') is not None else system.get('cpu_temp'))
     body = orientation(frame.get('imu'), stamp) if connected else None
     if body:
         body['gravity'] = (frame.get('safety') or {}).get('gravity')
         # This is the runtime's original readiness, not a console calibration gate.
-        body['valid'] = (health.get('imu') or {}).get('ready', False)
+        body['valid'] = waiting or (health.get('imu') or {}).get('ready', False)
+    if waiting and ('missing_ids' in frame or 'group_error' in frame):
+        health = dict(health)
+        health['bus'] = dict(health.get('bus') or {}, missing=frame.get('missing_ids') or [])
+        health['reason'] = frame.get('group_error')
     return dict(protocol=PROTOCOL, schema_version=1, robot_id=robot_id, boot_id=boot_id,
                 seq=seq, sample_time=now, clock_domain='robot_monotonic', source='robot',
-                runtime_status='connected' if connected else 'disconnected',
+                runtime_status='waiting' if waiting else 'connected' if connected else 'disconnected',
+                runtime_health=health or None,
                 enabled=frame.get('enabled') if connected else None,
                 bringup=frame.get('bringup') if connected else None,
                 seated=policies.get('sitting'), torqued=None, controlled=False, action=None,

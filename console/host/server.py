@@ -275,8 +275,6 @@ class Console:
         for conn in self.connections.values():
             if conn.state:
                 online = bool(conn.received_at) and time.monotonic()-conn.received_at < conn.timeout
-                if conn.runtime:
-                    online = online and conn.state.get('runtime_status') == 'connected'
                 value = dict(conn.state, online=online, dropped=conn.dropped, control_channel=conn.control_status())
                 if conn.readonly:
                     # Capabilities here describe this monitor connection, not robot ownership.

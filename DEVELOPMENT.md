@@ -2,7 +2,7 @@
 
 从 2026-11-02 起，OpenChicken 监控台后续开发在此 Git 仓库进行。
 
-- 仓库根目录：`/home/cyz/openchicken/console/openchicken_console`
+- 仓库根目录：`/home/cyz/openchicken/openchicken_console`
 - 远程 origin：`git@github.com:crown133/openchicken_console.git`
 - 监控台源码：本仓库的 `console/` 子目录（保留导出包原有相对路径结构）。
 - 启动、依赖及测试：见根目录 `README.md`。

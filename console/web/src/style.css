@@ -175,3 +175,11 @@ footer{margin-top:10px}
  html[data-page=monitor] .monitor-controls .voice-transcript{display:flex;flex-direction:column;min-height:0}
  html[data-page=monitor] .monitor-controls .voice-log{flex:1;height:0;min-height:170px;contain:size}
 }
+
+/* Source and local input share one compact settings row. */
+.control-input-bar{display:grid;gap:6px}
+.control-input-fields,.input-setting,.control-input-status{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;min-width:0}
+.control-input-fields{gap:6px 20px}.input-setting label{white-space:nowrap}.input-setting button{padding:5px 8px;font-size:inherit}
+.control-input-status{gap:4px 16px;overflow-wrap:anywhere}
+.control-input-bar:has(#control-source-panel[hidden]) #control-source-status{display:none}
+.control-input-bar:has(#control-source-panel[hidden]):has(#gamepad-status[hidden]) .control-input-status{display:none}

@@ -40,6 +40,36 @@ class MappingTests(unittest.TestCase):
         self.assertNotIn(34,[j['id'] for j in result['joints']])
         self.assertIsNone(result['joints'][0]['torque'])
 
+    def test_waiting_feedback_is_independent_per_device(self):
+        for have_joint, have_imu in [(False, True), (True, False), (True, True), (False, False)]:
+            with self.subTest(joint=have_joint, imu=have_imu):
+                sample = dict(bringup='Waiting', t_ns=1, joints=[None]*15,
+                              joint_feedback_valid=[False]*15, imu=frame()['imu'] if have_imu else None)
+                if have_joint:
+                    sample['joints'][0] = 0.
+                    sample['joint_feedback_valid'][0] = True
+                state = snapshot('robot', 'boot', 1, 1., sample, {'joint_names': NAMES},
+                                 {}, {}, None, {}, True, True)
+                self.assertEqual(state['runtime_status'], 'waiting')
+                self.assertEqual([(j['name'], j['position']) for j in state['joints'] if j['valid']],
+                                 [(NAMES[0], 0.)] if have_joint else [])
+                self.assertTrue(all(j['position'] is None for j in state['joints'] if not j['valid']))
+                self.assertEqual(bool(state['imu'] and state['imu']['valid']), have_imu)
+                self.assertIsNone(state['policy'])
+
+    def test_waiting_group_diagnostic_uses_the_same_frame_as_the_imu(self):
+        health = {'bus': {'missing': [20]}, 'reason': 'old diagnostic'}
+        frame_data = {'bringup': 'Waiting', 't_ns': 1, 'imu': frame()['imu']}
+        for missing, error in [([22, 31], None), (None, 'servo port unavailable')]:
+            with self.subTest(missing=missing):
+                sample = dict(frame_data, missing_ids=missing, group_error=error)
+                state = snapshot('robot','boot',1,1.,sample,{'joint_names': NAMES},
+                                 health,{},None,{},True,True)
+                self.assertEqual(state['runtime_health']['bus']['missing'], missing or [])
+                self.assertEqual(state['runtime_health']['reason'], error)
+                self.assertTrue(state['imu']['valid'])
+        self.assertEqual(health['bus']['missing'], [20])
+
     def test_head_mount_is_applied_once_to_vectors_and_quaternion(self):
         q=[0.,0.,0.,1.]
         result=orientation(dict(quat=q,gyro=[1.,2.,3.],accel=[4.,5.,6.]),10,True)
