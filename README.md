@@ -18,11 +18,11 @@ OpenChicken 机器人监控与配置测试台。运行监控和新机测试共�
 
 ### 浅色模式
 
-![OpenChicken Console 浅色监控界面，模拟机器人](docs/images/monitor-light.png)
+![OpenChicken Console 浅色监控界面，模拟机器人](docs/images/openchicken-20261127-monitor-light.png)
 
 ### 深色模式
 
-![OpenChicken Console 深色监控界面，模拟机器人](docs/images/monitor-dark.png)
+![OpenChicken Console 深色监控界面，模拟机器人](docs/images/openchicken-20261127-monitor-dark.png)
 
 ## 程序部署、策略与蓝牙配置
 
