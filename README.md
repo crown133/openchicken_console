@@ -14,7 +14,7 @@ OpenChicken 机器人监控与配置测试台。运行监控和新机测试共�
 
 ## 界面预览
 
-截图来自本仓库实际运行的英文页面，使用三台 **模拟机器人**，不是实机遥测；URDF 已实际加载。采集信息见 [screenshots.json](docs/images/screenshots.json)。
+以下截图来自英文监控页，展示 `openchicken-20261127` 三维模型。页面数据来自三台**模拟机器人**。采集信息见 [screenshots.json](docs/images/screenshots.json)。
 
 ### 浅色模式
 

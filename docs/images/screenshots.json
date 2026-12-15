@@ -1,13 +1,15 @@
 {
-  "date": "2026-11-02",
-  "source": "new repository, live browser screenshots",
-  "url": "http://127.0.0.1:8106/en/",
+  "date": "2026-12-15",
+  "source": "OpenChicken Console, live browser screenshots",
+  "url": "http://127.0.0.1:8139/en/?mode=monitor",
   "mode": "simulation (--demos 3)",
   "viewport": {
     "width": 1600,
-    "height": 1180
+    "height": 1780
   },
-  "webgl": "URDF loaded, SwiftShader",
+  "deviceScaleFactor": 1.5,
+  "model": "openchicken-20261127",
+  "webgl": "URDF loaded, 32 distinct STL meshes, SwiftShader",
   "commands_sent": false,
   "files": [
     "monitor-light.png",
